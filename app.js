@@ -1051,7 +1051,7 @@ function renderAgendas(agendas) {
   const summary = $("#agenda-summary");
   if (summary) {
     summary.textContent = parsed.length
-      ? `🔥 ${statusCounts.active} · ⏳ ${statusCounts.waiting} · ✅ ${statusCounts.done}`
+      ? `🔥 진행 ${statusCounts.active} · ⏳ 대기 ${statusCounts.waiting} · ✅ 완료 ${statusCounts.done}`
       : "";
   }
 

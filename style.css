@@ -347,7 +347,7 @@ button.tool.danger { background: var(--peach); border-color: var(--coral); }
   max-height: min(46dvh, 560px); overflow-y: auto; -webkit-overflow-scrolling: touch;
   padding: 1px 2px 2px;
 }
-.agenda-group { border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: #fff; }
+.agenda-group { flex: none; border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: #fff; }
 .agenda-group-head {
   display: flex; align-items: center; gap: 7px;
   padding: 9px 12px; font-size: 14.5px; font-weight: 900; letter-spacing: -0.035em;
@@ -422,7 +422,7 @@ button.tool.danger { background: var(--peach); border-color: var(--coral); }
 .agenda-card-actions .agenda-pick { border-color: var(--lime-deep); background: #FCFEF3; }
 .agenda-card.selected .agenda-pick { background: var(--lime); }
 .agenda-empty {
-  color: var(--muted); font-size: 13px; padding: 14px 12px; text-align: center;
+  flex: none; color: var(--muted); font-size: 13px; padding: 14px 12px; text-align: center;
   border: 1px dashed var(--line); border-radius: var(--radius-sm); margin: 0;
 }
 
