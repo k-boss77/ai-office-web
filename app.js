@@ -916,18 +916,25 @@ function findAgendaOwner(tag) {
 function parseAgendaTitle(rawTitle) {
   const title = String(rawTitle || "").trim();
   let rest = title, scope = null, owner = null;
+  const extraTags = [];
   const tagRe = /^\s*[\[(【]\s*([^\])】]{1,14}?)\s*[\])】]\s*/;
-  for (let i = 0; i < 4 && rest; i++) {
+  for (let i = 0; i < 5 && rest; i++) {
     const match = rest.match(tagRe);
     if (!match) break;
     const scopeKey = findAgendaScope(match[1]);
     const ownerKey = findAgendaOwner(match[1]);
-    if (!scopeKey && !ownerKey) break; // 모르는 꼬리표는 본문에 그대로 둔다
+    if (!scopeKey && !ownerKey) { // 모르는 꼬리표는 본문 앞에 그대로 남긴다
+      extraTags.push(match[1].trim());
+      rest = rest.slice(match[0].length);
+      continue;
+    }
     if (scopeKey && !scope) scope = scopeKey;
     if (ownerKey && !owner) owner = ownerKey;
     rest = rest.slice(match[0].length);
   }
-  return { scope: scope || "etc", owner, title: rest.trim() || title };
+  const body = rest.trim() || title;
+  const lead = extraTags.length ? `${extraTags.map((t) => `[${t}]`).join(" ")} ` : "";
+  return { scope: scope || "etc", owner, title: lead + body };
 }
 
 function mkEl(tag, className, text) {
