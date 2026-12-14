@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <title>AI 비서실</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261214e">
+<link rel="stylesheet" href="style.css?v=20261214f">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="config.js?v=20261213k"></script>
 </head>
@@ -37,21 +37,26 @@
       <span>☀️ 아침 브리핑</span><span id="briefing-arrow">▾</span>
     </button>
     <div id="briefing-grid">
-      <div class="brief-cell">
-        <h2>🗓️ 오늘 일정·할 일</h2>
-        <div class="brief-body" id="brief-today"></div>
+      <div class="brief-cell brief-cell-wide">
+        <h2>🗓️ 오늘 할 일</h2>
+        <div class="brief-today-grid">
+          <div class="brief-agent">
+            <h3>🥒 피클</h3>
+            <div class="brief-body" id="brief-today-pickle"></div>
+          </div>
+          <div class="brief-agent">
+            <h3>☁️ 뮤즈</h3>
+            <div class="brief-body" id="brief-today-muse"></div>
+          </div>
+        </div>
       </div>
       <div class="brief-cell">
         <h2>✅ 새 결정</h2>
         <div class="brief-body" id="brief-decisions"></div>
       </div>
       <div class="brief-cell">
-        <h2>💬 진행 중 회의·대기</h2>
-        <div class="brief-body" id="brief-active"></div>
-      </div>
-      <div class="brief-cell">
-        <h2>📝 어제 요약</h2>
-        <div class="brief-body" id="brief-yesterday"></div>
+        <h2>🧱 막힌 일</h2>
+        <div class="brief-body" id="brief-blocked"></div>
       </div>
     </div>
   </section>
@@ -218,6 +223,6 @@
   </footer>
 </div>
 
-<script src="app.js?v=20261214d"></script>
+<script src="app.js?v=20261214f"></script>
 </body>
 </html>

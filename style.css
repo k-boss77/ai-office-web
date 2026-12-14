@@ -214,7 +214,7 @@ button.tool.danger { background: var(--peach); border-color: var(--coral); }
   .summary-card { max-width: 100%; padding: 14px; }
 }
 
-/* 아침 브리핑 카드 4칸 */
+/* 아침 브리핑 카드: 오늘 할 일(피클·뮤즈) / 새 결정 / 막힌 일 */
 #briefing { background: #fff; border-bottom: 1px solid var(--line); }
 #briefing-toggle {
   display: flex; justify-content: space-between; align-items: center;
@@ -236,6 +236,12 @@ button.tool.danger { background: var(--peach); border-color: var(--coral); }
   font-size: 13px; margin: 0 0 6px; color: var(--navy);
   font-weight: 800; letter-spacing: -0.035em; line-height: 1.22;
 }
+.brief-cell-wide { grid-column: 1 / -1; }
+.brief-today-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 16px; }
+.brief-agent h3 {
+  font-size: 12px; margin: 0 0 4px; color: var(--navy);
+  font-weight: 800; letter-spacing: -0.035em; line-height: 1.22;
+}
 .brief-body { font-size: 13px; line-height: 1.55; word-break: break-word; }
 .brief-body ul { margin: 0; padding-left: 16px; }
 .brief-empty { color: var(--muted); }
@@ -246,6 +252,7 @@ button.tool.danger { background: var(--peach); border-color: var(--coral); }
 }
 @media (max-width: 480px) {
   #briefing-grid { grid-template-columns: 1fr; max-height: 32dvh; }
+  .brief-today-grid { grid-template-columns: 1fr; }
   .brief-cell { min-height: 0; }
   /* 컨트롤 행이 세로로 쌓여 대화 영역을 밀어내지 않게 한 줄 가로 스크롤 */
   #controls .row {

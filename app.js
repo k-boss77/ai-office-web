@@ -518,9 +518,9 @@ function visibleMessages(items) {
   for (const item of items) {
     if (item.kind === "summary" || item.kind === "conclusion") continue;
     if (item.source === "web") {
-      msgs.push({ name: NAMES.web, at: item.created_at, text: item.message });
+      msgs.push({ source: "web", name: NAMES.web, at: item.created_at, text: item.message });
     } else if (item.reply) {
-      msgs.push({ name: NAMES[item.source], at: item.replied_at, text: item.reply });
+      msgs.push({ source: item.source, name: NAMES[item.source], at: item.replied_at, text: item.reply });
     }
   }
   return msgs;
@@ -552,16 +552,23 @@ function briefList(el, lines, emptyText) {
 function renderBriefing(data) {
   const items = data.items || [];
   const today = new Date();
-  const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
   const msgs = visibleMessages(items);
   const todayMsgs = msgs.filter((m) => sameDay(m.at, today));
+  const agendas = (data.agendas || []).map((a) => ({ raw: a, ...parseAgendaTitle(a.title) }));
 
-  // ① 오늘 일정·할 일: 오늘 메시지 중 일정·할 일 키워드 포함
-  const todos = todayMsgs
-    .filter((m) => TODO_WORDS.test(m.text))
-    .slice(-3)
-    .map((m) => `${m.name}: ${snippet(m.text)}`);
-  briefList($("#brief-today"), todos, "없음");
+  // ① 오늘 할 일: 피클·뮤즈 담당으로 등록된 미완료 안건.
+  //    등록된 게 없으면 오늘 그 비서가 보고한 할 일 메시지로 대신 채운다.
+  for (const agent of ["pickle", "muse"]) {
+    const mine = agendas
+      .filter((a) => a.owner === agent && a.raw.status !== "done")
+      .slice(0, 3)
+      .map((a) => `${AGENDA_STATUS_ICON[a.raw.status] || ""} ${snippet(a.title, 60)}`.trim());
+    const reported = mine.length ? mine : todayMsgs
+      .filter((m) => m.source === agent && TODO_WORDS.test(m.text))
+      .slice(-3)
+      .map((m) => snippet(m.text));
+    briefList($(`#brief-today-${agent}`), reported, "등록된 할 일 없음");
+  }
 
   // ② 새 결정: 오늘 결정 키워드 포함 메시지. 없으면 '새 결정 없음' 배지
   const cardDecisions = (data.latest_conclusion &&
@@ -583,29 +590,24 @@ function renderBriefing(data) {
     briefList(decEl, decisions, "새 결정 없음");
   }
 
-  // ③ 진행 중 회의·대기
-  const active = data.active_meetings || [];
-  const pendingCount = items.filter((i) => i.status === "pending").length;
-  const activeLines = active.map((m) => {
-    const names = m.participants.map((p) => NAMES[p]).join(" · ");
-    const modeLabel = m.mode === "free" ? "자유 토론" : "순서제";
-    return `${modeLabel} (${names}) 발언 ${m.speech_count || 0}/${m.meeting_turns} — ${snippet(m.topic, 50)}`;
-  });
-  if (pendingCount) activeLines.push(`답변 대기 ${pendingCount}건`);
-  briefList($("#brief-active"), activeLines, "없음");
-
-  // ④ 어제 요약: 어제 요약 카드, 없으면 가장 최근 요약 카드
-  const summaries = items.filter((i) => i.kind === "summary" && i.reply);
-  const ySummary = summaries.filter((i) => sameDay(i.replied_at, yesterday)).pop();
-  const latest = ySummary || summaries[summaries.length - 1];
-  if (latest) {
-    const firstLine = latest.reply.split("\n").map((l) => l.trim())
-      .find((l) => l && !l.startsWith("#")) || latest.reply;
-    const label = ySummary ? "" : `(${fmtTime(latest.replied_at).slice(0, 10)} 요약) `;
-    briefList($("#brief-yesterday"), [label + snippet(firstLine, 140)], "없음");
-  } else {
-    briefList($("#brief-yesterday"), [], "없음");
+  // ③ 막힌 일: 대표님 확인이 필요한 것만 모은다
+  //    (승인 필요 · 보류된 것 · 대표님 담당 미완료 안건)
+  const blocked = [];
+  const card = data.latest_conclusion;
+  if (card) {
+    if (card.approval_needed === true) {
+      blocked.push("대표님 승인 필요");
+    } else if (typeof card.approval_needed === "string" && card.approval_needed.trim()) {
+      blocked.push(`승인 필요: ${snippet(card.approval_needed, 60)}`);
+    }
+    for (const held of (card.held || []).slice(0, 2)) {
+      blocked.push(`보류: ${snippet(held, 60)}`);
+    }
   }
+  for (const a of agendas.filter((x) => x.owner === "web" && x.raw.status !== "done").slice(0, 2)) {
+    blocked.push(`대표님 확인: ${snippet(a.title, 60)}`);
+  }
+  briefList($("#brief-blocked"), blocked.slice(0, 4), "막힌 일 없음");
 }
 
 $("#briefing-toggle").addEventListener("click", () => {
