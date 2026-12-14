@@ -364,6 +364,9 @@ button.tool.danger { background: var(--peach); border-color: var(--coral); }
 .agenda-group-common .agenda-group-head .g-count { background: rgba(20,27,60,.1); }
 .agenda-group-etc .agenda-group-head { background: var(--bg); color: var(--muted); }
 .agenda-group-body { padding: 4px 10px 9px; }
+.agenda-group-company .agenda-group-body { background: #F6F8FE; }
+.agenda-group-personal .agenda-group-body { background: #FBFEF1; }
+.agenda-group-common .agenda-group-body { background: #FBF8FF; }
 
 /* 담당자 묶음 */
 .agenda-owner { padding: 7px 0 2px; }
