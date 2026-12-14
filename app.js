@@ -857,6 +857,85 @@ function conclusionFeedCard(item) {
 
 const AGENDA_STATUS = { waiting: "대기", active: "진행", done: "완료" };
 const AGENDA_NEXT = { waiting: "active", active: "done", done: "waiting" };
+const AGENDA_STATUS_ICON = { waiting: "⏳", active: "🔥", done: "✅" };
+const AGENDA_ACTION_LABEL = { waiting: "▶ 진행으로", active: "✅ 완료로", done: "⏳ 대기로" };
+
+// 구분(회사/개인/공통) — 배열 순서가 대시보드 섹션 순서
+const AGENDA_SCOPES = [
+  { key: "company", label: "회사 업무", short: "회사", icon: "🏢", hint: "pcsunup·쇼핑몰·매장" },
+  { key: "personal", label: "개인 업무", short: "개인", icon: "👤", hint: "제휴·블로그·경품" },
+  { key: "common", label: "공통 업무", short: "공통", icon: "🤝", hint: "회의·교차 검토" },
+  { key: "etc", label: "기타 안건", short: "기타", icon: "🗂️", hint: "구분 없이 등록된 안건" },
+];
+
+// 담당 비서 — 배열 순서가 담당자 그룹 순서
+const AGENDA_OWNERS = [
+  { key: "pickle", label: "피클", icon: "🥒", tags: ["피클", "pickle"] },
+  { key: "muse", label: "뮤즈", icon: "☁️", tags: ["뮤즈", "뮤즈 졸리", "muse"] },
+  { key: "rok", label: "록비서", icon: "⚡", tags: ["록", "록비서", "그록", "그록봇", "rok", "grok"] },
+  { key: "click", label: "클릭", icon: "🎈", tags: ["클릭", "click"] },
+  { key: "butjjang", label: "붓짱", icon: "🌸", tags: ["붓짱", "butjjang"] },
+  { key: "bird", label: "버드", icon: "🐦", tags: ["버드", "bird"] },
+  { key: "gemini", label: "제미나이", icon: "💎", tags: ["제미나이", "제미니", "gemini"] },
+  { key: "claude", label: "클로드", icon: "🧡", tags: ["클로드", "claude"] },
+  { key: "gpt", label: "챗지피티", icon: "🤖", tags: ["챗지피티", "지피티", "gpt", "chatgpt"] },
+  { key: "web", label: "대표님", icon: "👑", tags: ["대표님", "대표", "사장님", "승규"] },
+];
+const AGENDA_SCOPE_TAGS = {
+  "회사": "company", "company": "company", "업무": "company",
+  "개인": "personal", "personal": "personal",
+  "공통": "common", "common": "common", "shared": "common",
+};
+
+let agendaFilter = localStorage.getItem("ai-office-agenda-filter") || "all";
+let agendaFormScope = localStorage.getItem("ai-office-agenda-scope") || "company";
+let agendaFormOwner = localStorage.getItem("ai-office-agenda-owner") || "";
+
+function findAgendaScope(tag) {
+  const key = String(tag || "").replace(/\s+/g, "").toLowerCase();
+  if (!key) return null;
+  if (AGENDA_SCOPE_TAGS[key]) return AGENDA_SCOPE_TAGS[key];
+  for (const scope of AGENDA_SCOPES) {
+    if (scope.key === "etc") continue;
+    if (key === scope.short.toLowerCase() ||
+        key === scope.label.replace(/\s+/g, "").toLowerCase()) return scope.key;
+  }
+  return null;
+}
+
+function findAgendaOwner(tag) {
+  const key = String(tag || "").replace(/\s+/g, "").toLowerCase();
+  if (!key) return null;
+  for (const owner of AGENDA_OWNERS) {
+    if (owner.tags.some((t) => t.toLowerCase() === key)) return owner.key;
+  }
+  return null;
+}
+
+// "[회사][피클] 할 일" → { scope: "company", owner: "pickle", title: "할 일" }
+function parseAgendaTitle(rawTitle) {
+  const title = String(rawTitle || "").trim();
+  let rest = title, scope = null, owner = null;
+  const tagRe = /^\s*[\[(【]\s*([^\])】]{1,14}?)\s*[\])】]\s*/;
+  for (let i = 0; i < 4 && rest; i++) {
+    const match = rest.match(tagRe);
+    if (!match) break;
+    const scopeKey = findAgendaScope(match[1]);
+    const ownerKey = findAgendaOwner(match[1]);
+    if (!scopeKey && !ownerKey) break; // 모르는 꼬리표는 본문에 그대로 둔다
+    if (scopeKey && !scope) scope = scopeKey;
+    if (ownerKey && !owner) owner = ownerKey;
+    rest = rest.slice(match[0].length);
+  }
+  return { scope: scope || "etc", owner, title: rest.trim() || title };
+}
+
+function mkEl(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
 
 // 안건 접기: 모바일은 기본 접힘(대화창 확보), 펼침/접힘 선택은 기기에 유지
 function setAgendaCollapsed(collapsed) {
@@ -876,76 +955,199 @@ if (agendaPref === "1" ||
   setAgendaCollapsed(true);
 }
 
+function agendaStatusChip(status) {
+  const chip = mkEl("span", `agenda-status ${status}`);
+  chip.textContent = `${AGENDA_STATUS_ICON[status] || ""} ${AGENDA_STATUS[status] || status}`.trim();
+  return chip;
+}
+
+function agendaCard(item) {
+  const raw = item.raw;
+  const card = mkEl("article", `agenda-card status-${raw.status}` +
+    (raw.id === selectedAgendaId ? " selected" : ""));
+  const top = mkEl("div", "agenda-card-top");
+  const title = mkEl("h3", "agenda-title", item.title);
+  title.title = raw.title;
+  top.append(title, agendaStatusChip(raw.status));
+
+  const actions = mkEl("div", "agenda-card-actions");
+  const pick = mkEl("button", "tool agenda-pick",
+    raw.id === selectedAgendaId ? "✓ 선택됨" : "🗣️ 이 안건으로 회의");
+  pick.type = "button";
+  pick.disabled = raw.status === "done";
+  pick.addEventListener("click", () => {
+    selectedAgendaId = raw.id === selectedAgendaId ? null : raw.id;
+    renderAgendas(lastAgendas);
+    if (selectedAgendaId) $("#input").focus();
+  });
+
+  const cycle = mkEl("button", "tool agenda-cycle",
+    AGENDA_ACTION_LABEL[raw.status] || "상태 바꾸기");
+  cycle.type = "button";
+  cycle.addEventListener("click", async () => {
+    try {
+      const data = await api("/api/chat/agenda/status", {
+        method: "POST",
+        body: JSON.stringify({ id: raw.id, status: AGENDA_NEXT[raw.status] }),
+      });
+      renderAgendas(data.agendas || []);
+    } catch (err) { setStatus(err.message); }
+  });
+
+  actions.append(pick, cycle);
+  card.append(top, actions);
+  return card;
+}
+
+function agendaSection(scope, items) {
+  const section = mkEl("section", `agenda-group agenda-group-${scope.key}`);
+  const head = mkEl("div", "agenda-group-head");
+  head.append(
+    mkEl("span", "g-icon", scope.icon),
+    mkEl("span", "g-label", scope.label),
+    mkEl("span", "g-hint", scope.hint || ""),
+    mkEl("span", "g-count", `${items.length}건`));
+
+  const body = mkEl("div", "agenda-group-body");
+  const byOwner = new Map();
+  for (const item of items) {
+    const key = item.owner || "";
+    if (!byOwner.has(key)) byOwner.set(key, []);
+    byOwner.get(key).push(item);
+  }
+  const order = [...AGENDA_OWNERS.map((o) => o.key), ""];
+  const keys = [...byOwner.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  for (const key of keys) {
+    const owner = AGENDA_OWNERS.find((o) => o.key === key);
+    const group = mkEl("div", "agenda-owner");
+    const chip = mkEl("div", `agenda-owner-chip ${owner ? owner.key : "none"}`);
+    chip.append(
+      mkEl("span", "o-icon", owner ? owner.icon : "🙋"),
+      mkEl("span", "o-name", owner ? owner.label : "담당 미지정"),
+      mkEl("span", "o-count", `${byOwner.get(key).length}`));
+    const cards = mkEl("div", "agenda-cards");
+    byOwner.get(key).forEach((item) => cards.appendChild(agendaCard(item)));
+    group.append(chip, cards);
+    body.appendChild(group);
+  }
+  section.append(head, body);
+  return section;
+}
+
 function renderAgendas(agendas) {
   lastAgendas = agendas;
   if (selectedAgendaId &&
       !agendas.some((a) => a.id === selectedAgendaId && a.status !== "done")) {
     selectedAgendaId = null;
   }
-  $("#agenda-count").textContent = agendas.length ? `${agendas.length}건` : "";
-  const list = $("#agenda-list");
-  list.innerHTML = "";
-  if (!agendas.length) {
-    const li = document.createElement("li");
-    li.className = "agenda-empty";
-    li.textContent = "등록된 안건이 없습니다. 아래에서 추가하세요.";
-    list.appendChild(li);
+  const parsed = agendas.map((a) => ({ raw: a, ...parseAgendaTitle(a.title) }));
+  const counts = { all: parsed.length, company: 0, personal: 0, common: 0, etc: 0 };
+  const statusCounts = { waiting: 0, active: 0, done: 0 };
+  for (const item of parsed) {
+    counts[item.scope] = (counts[item.scope] || 0) + 1;
+    if (statusCounts[item.raw.status] !== undefined) statusCounts[item.raw.status] += 1;
   }
-  for (const agenda of agendas) {
-    const li = document.createElement("li");
-    li.className = "agenda-item" +
-      (agenda.id === selectedAgendaId ? " selected" : "");
-    const badge = document.createElement("span");
-    badge.className = `agenda-status ${agenda.status}`;
-    badge.textContent = AGENDA_STATUS[agenda.status] || agenda.status;
-    const title = document.createElement("span");
-    title.className = "agenda-title";
-    title.textContent = agenda.title;
-    const pick = document.createElement("button");
-    pick.type = "button";
-    pick.className = "tool agenda-pick";
-    pick.textContent = agenda.id === selectedAgendaId
-      ? "선택됨 ✓" : "이 안건으로 회의";
-    pick.disabled = agenda.status === "done";
-    pick.addEventListener("click", () => {
-      selectedAgendaId = agenda.id === selectedAgendaId ? null : agenda.id;
-      renderAgendas(lastAgendas);
-      if (selectedAgendaId) $("#input").focus();
-    });
-    const cycle = document.createElement("button");
-    cycle.type = "button";
-    cycle.className = "tool agenda-cycle";
-    cycle.textContent = `${AGENDA_STATUS[AGENDA_NEXT[agenda.status]]}으로`;
-    cycle.addEventListener("click", async () => {
-      try {
-        const data = await api("/api/chat/agenda/status", {
-          method: "POST",
-          body: JSON.stringify({ id: agenda.id,
-                                 status: AGENDA_NEXT[agenda.status] }),
-        });
-        renderAgendas(data.agendas || []);
-      } catch (err) { setStatus(err.message); }
-    });
-    li.append(badge, title, pick, cycle);
-    list.appendChild(li);
+  $("#agenda-count").textContent = parsed.length ? `${parsed.length}건` : "";
+  const summary = $("#agenda-summary");
+  if (summary) {
+    summary.textContent = parsed.length
+      ? `🔥 ${statusCounts.active} · ⏳ ${statusCounts.waiting} · ✅ ${statusCounts.done}`
+      : "";
   }
-  const selected = agendas.find((a) => a.id === selectedAgendaId);
+
+  $$("#agenda-filters .agenda-tab").forEach((tab) => {
+    const scopeKey = tab.dataset.scope;
+    const count = counts[scopeKey] || 0;
+    const countEl = tab.querySelector(".cnt");
+    if (countEl) countEl.textContent = count ? String(count) : "";
+    const on = scopeKey === agendaFilter;
+    tab.classList.toggle("on", on);
+    tab.classList.toggle("is-empty", count === 0);
+    tab.setAttribute("aria-selected", String(on));
+  });
+
+  const wrap = $("#agenda-groups");
+  wrap.innerHTML = "";
+  if (!parsed.length) {
+    wrap.appendChild(mkEl("p", "agenda-empty",
+      "아직 등록된 안건이 없어요. 아래에서 회사·개인 안건을 추가해 보세요."));
+  } else {
+    const scopes = agendaFilter === "all"
+      ? AGENDA_SCOPES
+      : AGENDA_SCOPES.filter((s) => s.key === agendaFilter);
+    let rendered = 0;
+    for (const scope of scopes) {
+      const items = parsed.filter((p) => p.scope === scope.key);
+      if (!items.length) continue;
+      wrap.appendChild(agendaSection(scope, items));
+      rendered += items.length;
+    }
+    if (!rendered) {
+      wrap.appendChild(mkEl("p", "agenda-empty", "이 구분에 등록된 안건이 아직 없어요."));
+    }
+  }
+
+  const selected = parsed.find((p) => p.raw.id === selectedAgendaId);
   const label = $("#agenda-selected");
   label.hidden = !selected;
   label.textContent = selected ? `선택한 안건: ${selected.title}` : "";
 }
 
+$$("#agenda-filters .agenda-tab").forEach((tab) =>
+  tab.addEventListener("click", () => {
+    agendaFilter = tab.dataset.scope || "all";
+    localStorage.setItem("ai-office-agenda-filter", agendaFilter);
+    renderAgendas(lastAgendas);
+  }));
+
+// 새 안건 입력: 구분(회사/개인/공통)과 담당을 고르면 제목 앞에 꼬리표가 붙는다
+function syncAgendaForm() {
+  $$("#agenda-scope-picker .scope-chip").forEach((chip) => {
+    const on = chip.dataset.scope === agendaFormScope;
+    chip.classList.toggle("on", on);
+    chip.setAttribute("aria-pressed", String(on));
+  });
+  const select = $("#agenda-owner-select");
+  if (select) select.value = agendaFormOwner;
+}
+
+$$("#agenda-scope-picker .scope-chip").forEach((chip) =>
+  chip.addEventListener("click", () => {
+    agendaFormScope = chip.dataset.scope || "company";
+    localStorage.setItem("ai-office-agenda-scope", agendaFormScope);
+    syncAgendaForm();
+  }));
+
+const agendaOwnerSelect = $("#agenda-owner-select");
+if (agendaOwnerSelect) {
+  agendaOwnerSelect.addEventListener("change", (event) => {
+    agendaFormOwner = event.target.value;
+    localStorage.setItem("ai-office-agenda-owner", agendaFormOwner);
+  });
+}
+syncAgendaForm();
+
 $("#agenda-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const input = $("#agenda-input");
-  const title = input.value.trim();
-  if (!title) return;
+  const bare = input.value.trim();
+  if (!bare) return;
+  const scope = AGENDA_SCOPES.find((s) => s.key === agendaFormScope) || AGENDA_SCOPES[0];
+  const owner = AGENDA_OWNERS.find((o) => o.key === agendaFormOwner);
+  let prefix = "";
+  if (scope.key !== "etc") prefix += `[${scope.short}]`;
+  if (owner) prefix += `[${owner.label}]`;
+  const title = (!prefix || /^[\[(【]/.test(bare)) ? bare : `${prefix} ${bare}`;
   try {
     const data = await api("/api/chat/agenda", {
-      method: "POST", body: JSON.stringify({ title }),
+      method: "POST", body: JSON.stringify({ title: title.slice(0, 300) }),
     });
     input.value = "";
+    if (agendaFilter !== "all" && agendaFilter !== scope.key) {
+      agendaFilter = scope.key;
+      localStorage.setItem("ai-office-agenda-filter", agendaFilter);
+    }
     renderAgendas(data.agendas || []);
-    setStatus("안건을 추가했어요.");
+    setStatus(`${scope.icon} ${scope.label}${owner ? ` · ${owner.icon} ${owner.label}` : ""} 안건을 추가했어요.`);
   } catch (err) { setStatus(err.message); }
 });

@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <title>AI 비서실</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261214b">
+<link rel="stylesheet" href="style.css?v=20261214c">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="config.js?v=20261213k"></script>
 </head>
@@ -85,22 +85,58 @@
     <p id="conclusion-missing" hidden>⚠️ 결론 카드 미작성 — 방금 끝난 회의의 결론 카드가 아직 없어요.</p>
   </section>
 
-  <section id="agendas" aria-label="주제별 안건 리스트">
+  <section id="agendas" aria-label="주제별 안건 대시보드">
     <div id="agenda-head">
       <button type="button" id="agenda-toggle" aria-expanded="true"
               aria-controls="agenda-body">
         <span>🗂️ 안건</span>
         <span id="agenda-count"></span>
+        <span id="agenda-summary"></span>
         <span id="agenda-arrow">▾</span>
       </button>
       <span id="agenda-selected" hidden></span>
     </div>
     <div id="agenda-body">
-      <ul id="agenda-list"></ul>
+      <div id="agenda-filters" role="tablist" aria-label="안건 구분 보기">
+        <button type="button" class="agenda-tab on" role="tab" aria-selected="true"
+                data-scope="all">전체 <span class="cnt"></span></button>
+        <button type="button" class="agenda-tab" role="tab" aria-selected="false"
+                data-scope="company">🏢 회사 <span class="cnt"></span></button>
+        <button type="button" class="agenda-tab" role="tab" aria-selected="false"
+                data-scope="personal">👤 개인 <span class="cnt"></span></button>
+        <button type="button" class="agenda-tab" role="tab" aria-selected="false"
+                data-scope="common">🤝 공통 <span class="cnt"></span></button>
+      </div>
+      <div id="agenda-groups"></div>
       <form id="agenda-form">
-        <input id="agenda-input" type="text" maxlength="300"
-               placeholder="새 안건 제목을 입력하세요">
-        <button type="submit" id="agenda-add">안건 추가</button>
+        <div id="agenda-form-meta">
+          <div id="agenda-scope-picker" role="group" aria-label="안건 구분">
+            <button type="button" class="scope-chip on" data-scope="company"
+                    aria-pressed="true">🏢 회사</button>
+            <button type="button" class="scope-chip" data-scope="personal"
+                    aria-pressed="false">👤 개인</button>
+            <button type="button" class="scope-chip" data-scope="common"
+                    aria-pressed="false">🤝 공통</button>
+          </div>
+          <select id="agenda-owner-select" aria-label="담당 비서">
+            <option value="">담당 없이 추가</option>
+            <option value="pickle">🥒 피클</option>
+            <option value="muse">☁️ 뮤즈</option>
+            <option value="rok">⚡ 록비서</option>
+            <option value="click">🎈 클릭</option>
+            <option value="butjjang">🌸 붓짱</option>
+            <option value="bird">🐦 버드</option>
+            <option value="gemini">💎 제미나이</option>
+            <option value="claude">🧡 클로드</option>
+            <option value="gpt">🤖 챗지피티</option>
+            <option value="web">👑 대표님</option>
+          </select>
+        </div>
+        <div id="agenda-form-row">
+          <input id="agenda-input" type="text" maxlength="280"
+                 placeholder="새 안건 제목 (구분·담당은 자동으로 붙어요)">
+          <button type="submit" id="agenda-add">안건 추가</button>
+        </div>
       </form>
     </div>
   </section>
@@ -182,6 +218,6 @@
   </footer>
 </div>
 
-<script src="app.js?v=20261214a"></script>
+<script src="app.js?v=20261214b"></script>
 </body>
 </html>

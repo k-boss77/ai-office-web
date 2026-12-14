@@ -326,25 +326,124 @@ button.tool.danger { background: var(--peach); border-color: var(--coral); }
   background: var(--lime); color: var(--navy); border-radius: 999px;
   padding: 2px 10px; font-size: 12px; font-weight: 800;
 }
-#agenda-list {
-  list-style: none; margin: 0 0 8px; padding: 0;
-  max-height: 22dvh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+#agenda-summary { color: var(--muted); font-size: 11.5px; font-weight: 700; letter-spacing: -0.02em; }
+
+/* 구분 보기 탭 */
+#agenda-filters { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 8px; }
+.agenda-tab {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+  border-radius: 999px; padding: 6px 13px; font-size: 12.5px; font-weight: 800;
+  cursor: pointer; transition: background .15s, color .15s, border-color .15s;
 }
-.agenda-item {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  padding: 5px 6px; border-radius: var(--radius-sm);
+.agenda-tab .cnt { font-size: 11px; font-weight: 800; opacity: .75; }
+.agenda-tab:hover { border-color: var(--lime-deep); color: var(--navy); }
+.agenda-tab.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.agenda-tab.is-empty:not(.on) { opacity: .5; }
+
+/* 회사·개인·공통 큰 섹션 */
+#agenda-groups {
+  display: flex; flex-direction: column; gap: 10px;
+  max-height: min(46dvh, 560px); overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 1px 2px 2px;
 }
-.agenda-item.selected { background: var(--cream); outline: 1px solid var(--lime-deep); }
-.agenda-empty { color: var(--muted); font-size: 13px; padding: 4px 6px; }
-.agenda-title { flex: 1; min-width: 120px; font-size: 14px; word-break: break-word; }
+.agenda-group { border: 1px solid var(--line); border-radius: var(--radius-md); overflow: hidden; background: #fff; }
+.agenda-group-head {
+  display: flex; align-items: center; gap: 7px;
+  padding: 9px 12px; font-size: 14.5px; font-weight: 900; letter-spacing: -0.035em;
+}
+.agenda-group-head .g-icon { font-size: 16px; }
+.agenda-group-head .g-hint { font-size: 11px; font-weight: 700; opacity: .62; letter-spacing: -0.02em; }
+.agenda-group-head .g-count { margin-left: auto; font-size: 11.5px; font-weight: 800; padding: 2px 9px; border-radius: 999px; background: rgba(255,255,255,.4); }
+.agenda-group-company { border-color: #C9CFE6; }
+.agenda-group-company .agenda-group-head { background: linear-gradient(115deg, var(--navy) 0%, var(--navy-2) 100%); color: #fff; }
+.agenda-group-personal { border-color: #DDEBA8; }
+.agenda-group-personal .agenda-group-head { background: linear-gradient(115deg, #EEFFB2 0%, var(--lime) 55%, #CFF25A 100%); color: var(--navy); }
+.agenda-group-personal .agenda-group-head .g-count { background: rgba(20,27,60,.12); }
+.agenda-group-common .agenda-group-head { background: linear-gradient(115deg, var(--lilac) 0%, #EFE4FF 100%); color: var(--navy); }
+.agenda-group-common .agenda-group-head .g-count { background: rgba(20,27,60,.1); }
+.agenda-group-etc .agenda-group-head { background: var(--bg); color: var(--muted); }
+.agenda-group-body { padding: 4px 10px 9px; }
+
+/* 담당자 묶음 */
+.agenda-owner { padding: 7px 0 2px; }
+.agenda-owner + .agenda-owner { border-top: 1px dashed var(--line); margin-top: 3px; }
+.agenda-owner-chip {
+  display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px;
+  border-radius: 999px; padding: 3px 10px 3px 8px;
+  font-size: 11.5px; font-weight: 800; color: var(--navy); background: var(--bg);
+}
+.agenda-owner-chip .o-count { font-size: 10.5px; font-weight: 800; opacity: .6; }
+.agenda-owner-chip.pickle { background: var(--mint); }
+.agenda-owner-chip.muse { background: var(--lilac); }
+.agenda-owner-chip.rok { background: var(--sky); }
+.agenda-owner-chip.gemini { background: #DDE7FF; }
+.agenda-owner-chip.gpt { background: var(--peach); }
+.agenda-owner-chip.claude { background: #FFE9D6; }
+.agenda-owner-chip.web { background: var(--cream); }
+.agenda-owner-chip.none { background: #fff; border: 1px dashed var(--line); color: var(--muted); }
+
+/* 안건 카드 */
+.agenda-cards { display: flex; flex-direction: column; gap: 6px; }
+.agenda-card {
+  position: relative; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: #fff; padding: 9px 11px 8px 14px;
+  transition: box-shadow .15s, border-color .15s, background .15s;
+}
+.agenda-card::before {
+  content: ""; position: absolute; left: 5px; top: 9px; bottom: 9px;
+  width: 3px; border-radius: 999px; background: #D3D8E4;
+}
+.agenda-card.status-active::before { background: #5DB8EC; }
+.agenda-card.status-done::before { background: var(--lime-deep); }
+.agenda-card:hover { box-shadow: var(--shadow); }
+.agenda-card.selected { background: var(--cream); border-color: var(--lime-deep); box-shadow: 0 0 0 2px rgba(190,221,59,.22); }
+.agenda-card-top { display: flex; align-items: flex-start; gap: 8px; }
+.agenda-title {
+  flex: 1; min-width: 0; margin: 0;
+  font-size: 14px; font-weight: 700; line-height: 1.42; letter-spacing: -0.02em;
+  word-break: break-word;
+}
+.agenda-card.status-done .agenda-title { color: var(--muted); font-weight: 600; }
 .agenda-status {
-  flex: none; border-radius: 999px; padding: 2px 9px;
-  font-size: 11px; font-weight: 800; color: var(--navy);
+  flex: none; border-radius: 999px; padding: 2px 9px; white-space: nowrap;
+  font-size: 11px; font-weight: 800; color: var(--navy); background: var(--line);
 }
-.agenda-status.waiting { background: var(--line); color: var(--muted); }
+.agenda-status.waiting { background: #EFF1F6; color: var(--muted); }
 .agenda-status.active { background: var(--sky); }
 .agenda-status.done { background: var(--mint); }
-#agenda-form { display: flex; gap: 8px; }
+.agenda-card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+.agenda-card-actions .tool {
+  border: 1px solid var(--line); background: #fff; color: var(--navy);
+  border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 800;
+  cursor: pointer; transition: background .15s, color .15s, border-color .15s;
+}
+.agenda-card-actions .tool:hover { background: var(--navy); border-color: var(--navy); color: #fff; }
+.agenda-card-actions .agenda-pick { border-color: var(--lime-deep); background: #FCFEF3; }
+.agenda-card.selected .agenda-pick { background: var(--lime); }
+.agenda-empty {
+  color: var(--muted); font-size: 13px; padding: 14px 12px; text-align: center;
+  border: 1px dashed var(--line); border-radius: var(--radius-sm); margin: 0;
+}
+
+/* 새 안건 입력 */
+#agenda-form { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+#agenda-form-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#agenda-scope-picker { display: flex; gap: 5px; }
+.scope-chip {
+  border: 1px solid var(--line); background: var(--bg); color: var(--muted);
+  border-radius: 999px; padding: 4px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+}
+.scope-chip:hover { color: var(--navy); border-color: var(--lime-deep); }
+.scope-chip.on[data-scope="company"] { background: var(--navy); border-color: var(--navy); color: #fff; }
+.scope-chip.on[data-scope="personal"] { background: var(--lime); border-color: var(--lime-deep); color: var(--navy); }
+.scope-chip.on[data-scope="common"] { background: var(--lilac); border-color: #B9A6EE; color: var(--navy); }
+#agenda-owner-select {
+  margin-left: auto; border: 1px solid var(--line); background: #fff; color: var(--navy);
+  border-radius: 999px; padding: 4px 8px; font-size: 11.5px; font-weight: 800;
+  font-family: inherit; cursor: pointer; max-width: 46%;
+}
+#agenda-form-row { display: flex; gap: 8px; }
 #agenda-input {
   flex: 1; min-width: 0; border: 1px solid var(--line);
   border-radius: 999px; padding: 7px 14px; font-size: 14px;
@@ -387,8 +486,16 @@ button.tool:disabled { opacity: .45; cursor: default; }
 }
 .summary-card .reply-btn, .conclusion-card .reply-btn { margin-left: 8px; }
 @media (max-width: 480px) {
-  #agenda-list { max-height: 18dvh; }
+  #agenda-groups { max-height: 42dvh; }
+  #agenda-summary { display: none; }
+  .agenda-tab { padding: 5px 10px; font-size: 12px; }
   .agenda-title { font-size: 13px; }
+  .agenda-group-head { padding: 8px 10px; font-size: 14px; }
+  .agenda-group-head .g-hint { display: none; }
+  .agenda-group-body { padding: 3px 8px 8px; }
+  .agenda-card { padding: 8px 9px 7px 13px; }
+  .agenda-card-actions .tool { font-size: 11px; padding: 4px 9px; }
+  #agenda-owner-select { max-width: 54%; }
 }
 
 /* 결론 카드 한 줄 접힘 */
