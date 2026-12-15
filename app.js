@@ -1117,6 +1117,12 @@ function syncAgendaForm() {
     chip.setAttribute("aria-pressed", String(on));
   });
   const select = $("#agenda-owner-select");
+  // 고를 수 있는 담당 목록에서 빠진 비서(예: 록비서)가 저장값에 남아 있으면 비운다
+  if (select && agendaFormOwner &&
+      ![...select.options].some((o) => o.value === agendaFormOwner)) {
+    agendaFormOwner = "";
+    localStorage.removeItem("ai-office-agenda-owner");
+  }
   if (select) select.value = agendaFormOwner;
 }
 
