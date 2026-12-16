@@ -670,7 +670,7 @@ function downloadMarkdown(filename, text) {
 }
 
 function conversationMarkdown(items) {
-  const lines = [`# AI 비서실 대화 기록`, ``, `저장 시각: ${fmtTime(new Date().toISOString())}`, ``];
+  const lines = [`# AI 회의실 대화 기록`, ``, `저장 시각: ${fmtTime(new Date().toISOString())}`, ``];
   for (const item of items) {
     if (item.kind === "conclusion" && item.conclusion) {
       const c = item.conclusion;
@@ -720,7 +720,7 @@ function summaryCard(item) {
     btn.textContent = "요약 파일 다운로드";
     btn.addEventListener("click", () =>
       downloadMarkdown(`ai-office-summary-${stamp()}.md`,
-        `# AI 비서실 대화 요약\n\n${item.reply}\n`));
+        `# AI 회의실 대화 요약\n\n${item.reply}\n`));
     card.append(body, btn,
       replyButton(item, "요약", item.reply.split("\n")[0] || "대화 요약"));
   }
