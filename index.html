@@ -19,14 +19,14 @@
     line-height: 1.2; letter-spacing: -0.02em;
   }
   .header-drive:hover, .header-drive:focus-visible { background: var(--lime); color: var(--navy); }
-  /* 좁은 폭에서는 버튼 두 개가 둘째 줄 오른쪽에 나란히 오게 */
+  /* 두 버튼은 한 묶음으로 — 좁은 폭에서는 둘째 줄 오른쪽에 나란히 오게 */
+  .header-links { display: flex; align-items: center; gap: 10px; flex: none; }
   @media (max-width: 620px) {
     header { flex-wrap: wrap; row-gap: 6px; }
     header h1 { white-space: nowrap; }
     #who { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     #logout { order: 2; }
-    .header-drive { order: 3; }
-    .header-weekly { margin-left: auto; }
+    .header-links { order: 3; margin-left: auto; }
   }
   @media (max-width: 480px) {
     #who { display: none; }
@@ -52,8 +52,10 @@
   <header>
     <h1><span class="title-logos" aria-label="피클, 뮤즈 졸리, 그록봇"><img src="logo-pickle.png?v=2" alt="피클" title="피클"><img src="logo-muse-jolly.png" alt="뮤즈 졸리" title="뮤즈 졸리"><img src="logo-grokbot.png?v=3" alt="그록봇" title="그록봇"></span> AI 회의실</h1>
     <span id="who"></span>
-    <a class="header-drive header-weekly" href="https://docs.google.com/spreadsheets/d/1CwoRTCsFLJmsEEIGhtG9WaG7stIHBwqBwNV-yfAUf9s/edit#gid=16122026" target="_blank" rel="noopener noreferrer" title="주간일정표 (Google 스프레드시트, 새 탭)">📅 주간일정표</a>
-    <a class="header-drive" href="https://drive.google.com/drive/folders/125G6ItlM7bUEELyTZhGYuwCYJgkMf5Sh" target="_blank" rel="noopener noreferrer" title="Google Drive 공용 자료함 (새 탭)">📁 공용 자료함</a>
+    <div class="header-links">
+      <a class="header-drive" href="https://docs.google.com/spreadsheets/d/1CwoRTCsFLJmsEEIGhtG9WaG7stIHBwqBwNV-yfAUf9s/edit#gid=16122026" target="_blank" rel="noopener noreferrer" title="주간일정표 (Google 스프레드시트, 새 탭)">📅 주간일정표</a>
+      <a class="header-drive" href="https://drive.google.com/drive/folders/125G6ItlM7bUEELyTZhGYuwCYJgkMf5Sh" target="_blank" rel="noopener noreferrer" title="Google Drive 공용 자료함 (새 탭)">📁 공용 자료함</a>
+    </div>
     <button id="logout" type="button">로그아웃</button>
   </header>
 
