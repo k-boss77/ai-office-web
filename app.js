@@ -254,6 +254,45 @@ function clearReplyTarget() {
 
 $("#reply-cancel").addEventListener("click", clearReplyTarget);
 
+// 말풍선 작성 시각: 항상 KST(UTC+9) 기준. 오늘이면 HH:MM, 다른 날이면 MM/DD HH:MM
+function messageIso(item) {
+  if (!item) return "";
+  // 대표님 글은 보낸 시각, 비서 답글은 답한 시각(없으면 생성 시각)
+  return item.source === "web"
+    ? (item.created_at || "")
+    : (item.replied_at || item.created_at || "");
+}
+
+function kstParts(iso) {
+  if (!iso) return null;
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return null;
+  return new Date(d.getTime() + 9 * 3600 * 1000); // KST = UTC+9 (서머타임 없음)
+}
+
+function kstClock(iso) {
+  const k = kstParts(iso);
+  if (!k) return "";
+  const now = new Date(Date.now() + 9 * 3600 * 1000);
+  const pad = (n) => String(n).padStart(2, "0");
+  const hhmm = `${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())}`;
+  const sameDay = k.getUTCFullYear() === now.getUTCFullYear() &&
+    k.getUTCMonth() === now.getUTCMonth() &&
+    k.getUTCDate() === now.getUTCDate();
+  if (sameDay) return hhmm;
+  const monthDay = `${pad(k.getUTCMonth() + 1)}/${pad(k.getUTCDate())}`;
+  return k.getUTCFullYear() === now.getUTCFullYear()
+    ? `${monthDay} ${hhmm}` : `${k.getUTCFullYear()}/${monthDay} ${hhmm}`;
+}
+
+function kstFull(iso) {
+  const k = kstParts(iso);
+  if (!k) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${k.getUTCFullYear()}-${pad(k.getUTCMonth() + 1)}-${pad(k.getUTCDate())} ` +
+         `${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())} KST`;
+}
+
 function bubble(source, text, item, pending = false) {
   const wrap = document.createElement("div");
   wrap.className = `msg ${source}`;
@@ -269,7 +308,19 @@ function bubble(source, text, item, pending = false) {
       : `회의 ${item.turn_index}/${item.meeting_turns}`;
     meta.appendChild(badge);
   }
-  if (!pending) meta.appendChild(replyButton(item, NAMES[source], text));
+  if (!pending) {
+    const iso = messageIso(item);
+    const stamp = kstClock(iso);
+    if (stamp) {
+      const timeEl = document.createElement("span");
+      timeEl.className = "msg-time";
+      timeEl.textContent = stamp;
+      const full = kstFull(iso);
+      if (full) timeEl.title = full;
+      meta.appendChild(timeEl);
+    }
+    meta.appendChild(replyButton(item, NAMES[source], text));
+  }
   const body = document.createElement("div");
   body.className = "bubble" + (pending ? " pending" : "");
   const quote = quoteBlock(item);
