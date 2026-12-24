@@ -1,7 +1,7 @@
 "use strict";
 
 const CONFIG = window.AI_OFFICE_CONFIG;
-const NAMES = { web: "대표님", muse: "뮤즈", pickle: "피클", rok: "록비서", click: "클릭", butjjang: "붓짱", bird: "버드", gemini: "제미나이", claude: "클로드", gpt: "챗지피티" };
+const NAMES = { web: "대표님", muse: "구름이", pickle: "자두", rok: "록비서", click: "클릭", butjjang: "붓짱", bird: "버드", gemini: "제미나이", claude: "클로드", gpt: "챗지피티" };
 const AVATARS = { web: "👑", muse: "🟣", pickle: "🟢", rok: "🔵", click: "🟠", butjjang: "🌸", bird: "🐦", gemini: "🔷", claude: "🧡", gpt: "🤖" };
 
 let sessionToken = sessionStorage.getItem("ai-office-session") || "";
@@ -74,6 +74,8 @@ async function onGoogleCredential(response) {
 }
 
 window.addEventListener("load", () => {
+  loadBoardStatus();
+  setInterval(loadBoardStatus, 10 * 60 * 1000);
   $$(".pill").forEach((p) =>
     p.classList.toggle("on", Number(p.dataset.turns) === meetingTurns));
   $$(".discuss").forEach((b) =>
@@ -159,7 +161,7 @@ function setStatus(text) { $("#status-line").textContent = text; }
 
 function renderFeed(data) {
   lastItems = data.items || [];
-  renderBriefing(data);
+  renderBoard(data);
   renderConclusion(data);
   renderAgendas(data.agendas || []);
   const feed = $("#feed");
@@ -348,7 +350,7 @@ function passBadge(source) {
 
 function highlightMentions(text) {
   const esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  return esc.replace(/@(뮤즈|피클|록비서|클릭|붓짱|버드|제미나이|클로드|챗지피티|muse|pickle|rok|click|butjjang|bird|gemini|claude|gpt|chatgpt)\b/gi,
+  return esc.replace(/@(구름이|자두|뮤즈|피클|록비서|클릭|붓짱|버드|제미나이|클로드|챗지피티|muse|pickle|rok|click|butjjang|bird|gemini|claude|gpt|chatgpt)\b/gi,
     '<mark class="mention">@$1</mark>');
 }
 
@@ -554,6 +556,11 @@ $("#input").addEventListener("keydown", (event) => {
 
 const DECISION_WORDS = /결정|합의|확정|승인|하기로|채택/;
 const TODO_WORDS = /일정|할 일|할일|마감|예정|오늘|내일|준비/;
+const SCOPE_META = {
+  company: { label: "회사", cls: "company" },
+  personal: { label: "개인", cls: "personal" },
+  common: { label: "공통", cls: "common" },
+};
 
 function sameDay(iso, ref) {
   if (!iso) return false;
@@ -582,9 +589,33 @@ function snippet(text, max = 90) {
   return flat.length > max ? flat.slice(0, max) + "…" : flat;
 }
 
-function briefList(el, lines, emptyText) {
+// ------------------------------------------------------------------ AI 회의실 관제판
+
+let boardStatus = null;          // board-status.json 스냅샷 (예약·제미나이 리포트·공용자료함·토큰)
+
+function scopeFromText(text) {
+  const m = String(text || "").match(/^\s*[\[(【]\s*(회사|개인|공통)\s*[\])】]\s*/);
+  if (!m) return null;
+  return m[1] === "회사" ? "company" : m[1] === "개인" ? "personal" : "common";
+}
+
+function stripScopeTag(text) {
+  return String(text || "").replace(/^\s*[\[(【]\s*(회사|개인|공통)\s*[\])】]\s*/, "");
+}
+
+function scopeTagEl(scope) {
+  const meta = SCOPE_META[scope];
+  if (!meta) return null;
+  const tag = document.createElement("span");
+  tag.className = `tag ${meta.cls}`;
+  tag.textContent = meta.label;
+  return tag;
+}
+
+// 구분 태그([회사]/[개인]/[공통])를 붙인 목록. items: [{text, scope}] 또는 문자열
+function taggedList(el, items, emptyText) {
   el.innerHTML = "";
-  if (!lines.length) {
+  if (!items.length) {
     const span = document.createElement("span");
     span.className = "brief-empty";
     span.textContent = emptyText;
@@ -592,44 +623,53 @@ function briefList(el, lines, emptyText) {
     return;
   }
   const ul = document.createElement("ul");
-  for (const line of lines) {
+  for (const item of items) {
+    const data = typeof item === "string" ? { text: item } : item;
     const li = document.createElement("li");
-    li.textContent = line;
+    const scope = data.scope || scopeFromText(data.text);
+    const tag = scopeTagEl(scope);
+    if (tag) { li.appendChild(tag); li.appendChild(document.createTextNode(" ")); }
+    li.appendChild(document.createTextNode(data.text));
     ul.appendChild(li);
   }
   el.appendChild(ul);
 }
 
-function renderBriefing(data) {
+function renderBoard(data) {
   const items = data.items || [];
-  const today = new Date();
+  const now = new Date();
   const msgs = visibleMessages(items);
-  const todayMsgs = msgs.filter((m) => sameDay(m.at, today));
+  const todayMsgs = msgs.filter((m) => sameDay(m.at, now));
   const agendas = (data.agendas || []).map((a) => ({ raw: a, ...parseAgendaTitle(a.title) }));
 
-  // ① 오늘 할 일: 피클·뮤즈 담당으로 등록된 미완료 안건.
+  // ① 오늘 할 일: 자두·구름이 담당으로 등록된 미완료 안건.
   //    등록된 게 없으면 오늘 그 비서가 보고한 할 일 메시지로 대신 채운다.
   for (const agent of ["pickle", "muse"]) {
     const mine = agendas
       .filter((a) => a.owner === agent && a.raw.status !== "done")
-      .slice(0, 3)
-      .map((a) => `${AGENDA_STATUS_ICON[a.raw.status] || ""} ${snippet(a.title, 60)}`.trim());
+      .slice(0, 4)
+      .map((a) => ({
+        text: `${AGENDA_STATUS_ICON[a.raw.status] || ""} ${snippet(a.title, 60)}`.trim(),
+        scope: a.scope === "etc" ? null : a.scope,
+      }));
     const reported = mine.length ? mine : todayMsgs
       .filter((m) => m.source === agent && TODO_WORDS.test(m.text))
       .slice(-3)
-      .map((m) => snippet(m.text));
-    briefList($(`#brief-today-${agent}`), reported, "등록된 할 일 없음");
+      .map((m) => ({ text: snippet(m.text), scope: scopeFromText(m.text) }));
+    taggedList($(`#brief-today-${agent}`), reported, "등록된 할 일 없음");
   }
 
   // ② 새 결정: 오늘 결정 키워드 포함 메시지. 없으면 '새 결정 없음' 배지
   const cardDecisions = (data.latest_conclusion &&
-      sameDay(data.latest_conclusion.created_at, today))
+      sameDay(data.latest_conclusion.created_at, now))
     ? (data.latest_conclusion.decided || []).slice(-3)
     : [];
-  const decisions = cardDecisions.length ? cardDecisions : todayMsgs
-    .filter((m) => DECISION_WORDS.test(m.text))
-    .slice(-3)
-    .map((m) => `${m.name}: ${snippet(m.text)}`);
+  const decisions = cardDecisions.length
+    ? cardDecisions.map((d) => ({ text: stripScopeTag(d), scope: scopeFromText(d) }))
+    : todayMsgs
+      .filter((m) => DECISION_WORDS.test(m.text))
+      .slice(-3)
+      .map((m) => ({ text: `${m.name}: ${snippet(stripScopeTag(m.text))}`, scope: scopeFromText(m.text) }));
   const decEl = $("#brief-decisions");
   if (!decisions.length) {
     decEl.innerHTML = "";
@@ -638,27 +678,305 @@ function renderBriefing(data) {
     badge.textContent = "새 결정 없음";
     decEl.appendChild(badge);
   } else {
-    briefList(decEl, decisions, "새 결정 없음");
+    taggedList(decEl, decisions, "새 결정 없음");
   }
 
-  // ③ 막힌 일: 대표님 확인이 필요한 것만 모은다
-  //    (승인 필요 · 보류된 것 · 대표님 담당 미완료 안건)
-  const blocked = [];
+  // ③ 막힌 일 · 승인 대기: 승규님 결정이 필요한 것만 모은다
+  //    승인 대기 = 결론 카드 approval_needed + 승규님 담당 미완료 안건
+  //    막힌 일   = 결론 카드 held
+  const approvals = [];
+  const blockedItems = [];
   const card = data.latest_conclusion;
   if (card) {
     if (card.approval_needed === true) {
-      blocked.push("대표님 승인 필요");
+      approvals.push({ text: "승인 필요 (결론 카드)", scope: null });
     } else if (typeof card.approval_needed === "string" && card.approval_needed.trim()) {
-      blocked.push(`승인 필요: ${snippet(card.approval_needed, 60)}`);
+      approvals.push({ text: `승인 필요: ${snippet(stripScopeTag(card.approval_needed), 70)}`,
+                       scope: scopeFromText(card.approval_needed) });
     }
-    for (const held of (card.held || []).slice(0, 2)) {
-      blocked.push(`보류: ${snippet(held, 60)}`);
+    for (const held of (card.held || []).slice(0, 3)) {
+      blockedItems.push({ text: `보류: ${snippet(stripScopeTag(held), 70)}`, scope: scopeFromText(held) });
     }
   }
-  for (const a of agendas.filter((x) => x.owner === "web" && x.raw.status !== "done").slice(0, 2)) {
-    blocked.push(`대표님 확인: ${snippet(a.title, 60)}`);
+  for (const a of agendas.filter((x) => x.owner === "web" && x.raw.status !== "done").slice(0, 3)) {
+    approvals.push({ text: `승규님 확인: ${snippet(a.title, 70)}`,
+                     scope: a.scope === "etc" ? null : a.scope });
   }
-  briefList($("#brief-blocked"), blocked.slice(0, 4), "막힌 일 없음");
+  const blockedEl = $("#brief-blocked");
+  blockedEl.innerHTML = "";
+  if (!approvals.length && !blockedItems.length) {
+    blockedEl.appendChild(mkEl("span", "brief-empty", "막힌 일 없음"));
+  } else {
+    if (approvals.length) {
+      blockedEl.appendChild(mkEl("h4", "blocked-sub", `⏳ 승인 대기 ${approvals.length}건`));
+      const box = mkEl("div", "brief-body");
+      blockedEl.appendChild(box);
+      taggedList(box, approvals, "");
+    }
+    if (blockedItems.length) {
+      blockedEl.appendChild(mkEl("h4", "blocked-sub", `🧱 막힌 일 ${blockedItems.length}건`));
+      const box = mkEl("div", "brief-body");
+      blockedEl.appendChild(box);
+      taggedList(box, blockedItems, "");
+    }
+  }
+
+  // ④ 상단 상태 요약
+  const waiting = agendas.filter((a) => a.raw.status === "waiting");
+  const active = agendas.filter((a) => a.raw.status === "active");
+  $("#state-agendas").textContent = waiting.length
+    ? `대기 ${waiting.length}건${active.length ? ` · 진행 ${active.length}` : ""}`
+    : (active.length ? `진행 ${active.length}건` : "없음");
+  $("#state-approvals").textContent = approvals.length ? `${approvals.length}건` : "없음";
+  $("#state-blocked").textContent = blockedItems.length ? `${blockedItems.length}건` : "없음";
+
+  // ⑤ 4인 카드 상태 (피드 타임스탬프 기반 실값)
+  let lastMuse = 0, lastOther = 0, lastWeb = 0, lastPickle = 0;
+  for (const m of msgs) {
+    const t = Date.parse(m.at || "");
+    if (isNaN(t)) continue;
+    if (m.source === "muse") lastMuse = Math.max(lastMuse, t);
+    else if (m.source === "pickle") { lastPickle = Math.max(lastPickle, t); lastOther = Math.max(lastOther, t); }
+    else if (m.source === "web") { lastWeb = Math.max(lastWeb, t); lastOther = Math.max(lastOther, t); }
+  }
+  const clock = (ms) => (ms ? kstClock(new Date(ms).toISOString()) : "");
+  const museWaiting = lastOther > 0 && (!lastMuse || lastOther > lastMuse);
+  const webState = $("#person-web-state");
+  webState.textContent = approvals.length ? "승인 대기" : "대기 없음";
+  webState.className = `state${approvals.length ? " wait" : ""}`;
+  $("#person-web-foot").textContent = approvals.length
+    ? `승인 대기 ${approvals.length}건${lastWeb ? ` · 마지막 지시 ${clock(lastWeb)}` : ""}`
+    : `승인 대기 없음${lastWeb ? ` · 마지막 지시 ${clock(lastWeb)}` : ""}`;
+  const museState = $("#person-muse-state");
+  museState.textContent = museWaiting ? "회신 대기" : "회신 완료";
+  museState.className = `state${museWaiting ? " wait" : ""}`;
+  $("#person-muse-foot").textContent = lastMuse
+    ? `마지막 발신 ${clock(lastMuse)}` : "발신 기록 없음";
+  const pickleAgendas = agendas.filter((a) => a.owner === "pickle" && a.raw.status !== "done");
+  const pickleState = $("#person-pickle-state");
+  pickleState.textContent = pickleAgendas.length ? `담당 ${pickleAgendas.length}건` : "대기 없음";
+  pickleState.className = `state${pickleAgendas.length ? " wait" : ""}`;
+  $("#person-pickle-foot").textContent = lastPickle
+    ? `마지막 발신 ${clock(lastPickle)} · 예약 4개 운영` : "예약 4개 운영 중";
+
+  updateBoardClock();
+}
+
+// 구름이 방 확인 간격(2026-12-24 시안): 09:30–19:00 10분 · 19:00–23:00 30분 · 23:00–09:30 1시간
+function nextGureumiCheck(now = new Date()) {
+  const k = new Date(now.getTime() + 9 * 3600 * 1000);
+  const mins = k.getUTCHours() * 60 + k.getUTCMinutes();
+  let next;
+  if (mins >= 570 && mins < 1140) next = 570 + Math.floor((mins - 570) / 10) * 10 + 10;
+  else if (mins >= 1140 && mins < 1380) next = 1140 + Math.floor((mins - 1140) / 30) * 30 + 30;
+  else if (mins >= 1380) next = 1380 + Math.floor((mins - 1380) / 60) * 60 + 60;
+  else if (mins < 540) next = Math.floor(mins / 60) * 60 + 60;
+  else next = 570; // 09:00–09:30 → 09:30
+  next %= 1440;
+  const step = (next >= 570 && next < 1140) ? 10 : (next >= 1140 && next < 1380) ? 30 : 60;
+  const pad = (n) => String(n).padStart(2, "0");
+  return { text: `${pad(Math.floor(next / 60))}:${pad(next % 60)}`, step };
+}
+
+function fmtHM(iso) {
+  const k = kstParts(iso);
+  if (!k) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())}`;
+}
+
+function fmtKstShort(iso) {
+  const k = kstParts(iso);
+  if (!k) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  const now = kstParts(new Date().toISOString());
+  const md = `${pad(k.getUTCMonth() + 1)}-${pad(k.getUTCDate())}`;
+  const hm = `${pad(k.getUTCHours())}:${pad(k.getUTCMinutes())}`;
+  return k.getUTCFullYear() === now.getUTCFullYear() ? `${md} ${hm}` : `${k.getUTCFullYear()}-${md} ${hm}`;
+}
+
+function boardStatusStale(status) {
+  if (!status || !status.generated_at) return true;
+  const t = Date.parse(status.generated_at);
+  if (isNaN(t)) return true;
+  const ttlH = Number(status.stale_after_hours) > 0 ? Number(status.stale_after_hours) : 24;
+  return Date.now() - t > ttlH * 3600 * 1000;
+}
+
+function boardPlaceholder(el, text) {
+  el.innerHTML = "";
+  el.appendChild(mkEl("div", "board-placeholder", text));
+}
+
+function updateBoardClock() {
+  const stale = boardStatusStale(boardStatus);
+  const roomCheck = (!stale && boardStatus && Array.isArray(boardStatus.schedules))
+    ? boardStatus.schedules.find((s) => s.id === "room-check") : null;
+  const roomLast = roomCheck && roomCheck.last_run ? fmtHM(roomCheck.last_run) : "";
+  const g = nextGureumiCheck(new Date());
+  const roomEl = $("#state-room-check");
+  if (roomEl) roomEl.textContent = roomLast ? `마지막 ${roomLast}` : "기록 없음";
+  const gEl = $("#state-next-gureumi");
+  if (gEl) gEl.textContent = `다음 ${g.text} (${g.step}분 간격)`;
+  const nextEl = $("#state-next");
+  if (nextEl) nextEl.textContent = `${roomLast ? `자두 ${roomLast}` : "자두 —"} · 구름이 ${g.text}`;
+}
+
+function renderBoardStatus() {
+  const status = boardStatus;
+  const hasStatus = !!(status && typeof status === "object");
+  const stale = boardStatusStale(status);
+  const checkedAt = hasStatus ? kstFull(status.generated_at) : "";
+  const isGureumi = (s) => !!s && s.owner === "구름이";
+
+  // (1) 예약 · 자동화 상태
+  const ul = $("#board-schedule");
+  const badge = $("#schedule-badge");
+  const note = $("#board-status-note");
+  ul.innerHTML = "";
+  if (!hasStatus || !Array.isArray(status.schedules) || !status.schedules.length || stale) {
+    badge.className = "pbadge rose";
+    badge.textContent = hasStatus ? "스냅샷 갱신 필요" : "상태 파일 없음";
+    const li = mkEl("li", "schedule-row");
+    const text = hasStatus
+      ? `스냅샷 기준 ${checkedAt} — 24시간이 지나 예약 상태를 표시하지 않아요. 갱신되면 다시 표시됩니다.`
+      : "예약 상태 스냅샷(board-status.json)을 불러오지 못했어요. 자리 표시만 둡니다.";
+    li.appendChild(mkEl("div", "board-placeholder", text));
+    ul.appendChild(li);
+    note.textContent = "";
+  } else {
+    badge.className = "pbadge blue";
+    badge.textContent = `스냅샷 ${fmtKstShort(status.generated_at)}`;
+    let lastOwner = null;
+    for (const s of status.schedules) {
+      const owner = s.owner || "";
+      if (owner !== lastOwner) {
+        ul.appendChild(mkEl("li", "schedule-group", isGureumi(s) ? "구름이 루틴" : `${owner} 예약`));
+        lastOwner = owner;
+      }
+      const li = mkEl("li", `schedule-row ${isGureumi(s) ? "owner-gureumi" : "owner-jadu"}`);
+      li.appendChild(mkEl("time", "s-time", s.time || ""));
+      const body = mkEl("div", "s-body");
+      const head = mkEl("div", "s-head");
+      head.appendChild(mkEl("strong", "s-label", s.label || ""));
+      head.appendChild(mkEl("span", `owner-badge ${isGureumi(s) ? "gureumi" : "jadu"}`, owner));
+      head.appendChild(mkEl("span", `s-result${s.last_run ? "" : " pending"}`,
+        s.result || (s.last_run ? "완료" : "연동 전")));
+      body.appendChild(head);
+      const meta = [];
+      if (s.cadence) meta.push(s.cadence);
+      if (s.last_run) meta.push(`마지막 ${fmtKstShort(s.last_run)}`);
+      if (s.next_run) meta.push(`다음 ${fmtKstShort(s.next_run)}`);
+      if (!s.last_run) meta.push("실행 시각 연동 전 — 결과는 회의실 메시지로 공유");
+      body.appendChild(mkEl("small", "s-meta", meta.join(" · ")));
+      if (s.note) body.appendChild(mkEl("small", "s-note", s.note));
+      li.appendChild(body);
+      ul.appendChild(li);
+    }
+    note.textContent = `스냅샷 기준 ${checkedAt} · 24시간이 지나면 '갱신 필요'로 표시합니다.`;
+  }
+
+  // (2) 토큰 · 한도 (실제 조회값이 있을 때만 수치 표시)
+  const tokEl = $("#board-token");
+  const tBadge = $("#token-badge");
+  tokEl.innerHTML = "";
+  if (!hasStatus || stale || !status.token) {
+    tBadge.className = "pbadge";
+    tBadge.textContent = "조회 불가";
+    boardPlaceholder(tokEl, hasStatus
+      ? `스냅샷 기준 ${checkedAt} — 토큰 사용률은 실제 조회값이 있을 때만 표시합니다. 리셋 04:00 KST.`
+      : "토큰 사용률 정보를 불러오지 못했어요. 수치는 지어내지 않고 자리만 둡니다. 리셋 04:00 KST.");
+  } else if (status.token.available === true && typeof status.token.usage_percent === "number") {
+    tBadge.className = "pbadge teal";
+    tBadge.textContent = "실제 조회값";
+    const meter = mkEl("div", "token-meter");
+    const fill = document.createElement("i");
+    fill.style.width = `${Math.max(0, Math.min(100, status.token.usage_percent))}%`;
+    meter.appendChild(fill);
+    meter.setAttribute("aria-label", `사용률 ${status.token.usage_percent}%`);
+    tokEl.append(mkEl("div", "token-line", `사용률 ${status.token.usage_percent}%`), meter);
+    tokEl.appendChild(mkEl("div", "token-line", `리셋 ${status.token.reset_at || "04:00 KST"}`));
+    if (status.token.note) tokEl.appendChild(mkEl("p", "token-note", status.token.note));
+  } else {
+    tBadge.className = "pbadge";
+    tBadge.textContent = "조회 불가";
+    boardPlaceholder(tokEl, "사용률 수치는 조회할 수 없어 표시하지 않아요. 앱 내부 '내 피클 탭 > 일일 사용량 한도'에서 확인하세요.");
+    tokEl.appendChild(mkEl("div", "token-line", `리셋 ${status.token.reset_at || "04:00 KST"} · 기준 ${checkedAt}`));
+    if (status.token.note) tokEl.appendChild(mkEl("p", "token-note", status.token.note));
+  }
+
+  // (3) 제미나이 최근 리포트
+  const gState = $("#person-gemini-state");
+  const gFoot = $("#person-gemini-foot");
+  gFoot.innerHTML = "";
+  if (!hasStatus || stale || !status.gemini_report) {
+    gState.className = "state wait";
+    gState.textContent = "리포트 확인 필요";
+    gFoot.textContent = hasStatus
+      ? `스냅샷 기준 ${checkedAt} — 최근 리포트 정보 갱신 필요`
+      : "최근 리포트 정보를 불러오지 못했어요";
+  } else {
+    const r = status.gemini_report;
+    gState.className = "state";
+    gState.textContent = "리포트 도착";
+    gFoot.appendChild(document.createTextNode(`최근 ${fmtKstShort(r.arrived_at)} · ${r.filename}`));
+    if (r.url && /^https:\/\//.test(r.url)) {
+      const a = document.createElement("a");
+      a.href = r.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+      a.textContent = " 열기";
+      gFoot.appendChild(a);
+    }
+  }
+
+  // (4) Gemini 알바생 보조 카드 (상태 업데이트 구름이)
+  const intern = $("#intern-meta");
+  const it = hasStatus ? status.gemini_intern : null;
+  intern.textContent = it
+    ? `${it.model} · ${it.scope} · 상태: ${it.status} · 상태 업데이트 ${it.status_owner} · 시작 ${fmtKstShort(it.started_at)} KST${stale ? " · 스냅샷 갱신 필요" : ""}`
+    : "보조 카드 — 상태 파일 없음";
+
+  // (5) 공용자료함 최근 파일
+  const dr = $("#drive-recent");
+  dr.innerHTML = "";
+  const recent = (hasStatus && !stale && status.shared_drive && Array.isArray(status.shared_drive.recent))
+    ? status.shared_drive.recent : [];
+  if (!recent.length) {
+    boardPlaceholder(dr, hasStatus
+      ? `공용자료함 최근 파일 — 스냅샷 기준 ${checkedAt}${stale ? " (갱신 필요)" : ""}`
+      : "공용자료함 최근 파일을 불러오지 못했어요");
+  } else {
+    dr.appendChild(mkEl("div", "drive-title", "공용자료함 최근 파일"));
+    const rUl = document.createElement("ul");
+    for (const f of recent) {
+      const li = document.createElement("li");
+      const name = mkEl("strong", "", `📄 ${f.name}`);
+      const meta = mkEl("span", "", `${f.location || "공용자료함"} · ${fmtKstShort(f.modified_at)}`);
+      if (f.url && /^https:\/\//.test(f.url)) {
+        const a = document.createElement("a");
+        a.href = f.url; a.target = "_blank"; a.rel = "noopener noreferrer";
+        a.append(name, meta);
+        li.appendChild(a);
+      } else {
+        li.append(name, meta);
+      }
+      rUl.appendChild(li);
+    }
+    dr.appendChild(rUl);
+  }
+
+  updateBoardClock();
+}
+
+async function loadBoardStatus() {
+  try {
+    const resp = await fetch("board-status.json", { cache: "no-store" });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+    boardStatus = data && typeof data === "object" ? data : null;
+  } catch (err) {
+    boardStatus = null;
+  }
+  renderBoardStatus();
 }
 
 $("#briefing-toggle").addEventListener("click", () => {
@@ -669,9 +987,8 @@ $("#briefing-toggle").addEventListener("click", () => {
   sessionStorage.setItem("ai-office-briefing-collapsed", collapsed ? "1" : "");
 });
 
-// 모바일은 기본 접힘(대화부터 보이게), 사용자가 펼친 적 있으면 그 선택 유지
-const briefingPref = sessionStorage.getItem("ai-office-briefing-collapsed");
-if (briefingPref === "1" || (briefingPref === null && window.matchMedia("(max-width: 640px)").matches)) {
+// 관제판이 첫 화면이므로 기본은 펼침. 사용자가 접은 적 있으면 그 선택 유지
+if (sessionStorage.getItem("ai-office-briefing-collapsed") === "1") {
   $("#briefing-grid").hidden = true;
   $("#briefing-toggle").setAttribute("aria-expanded", "false");
   $("#briefing-arrow").textContent = "▸";
@@ -759,7 +1076,7 @@ function summaryCard(item) {
   title.className = "summary-title";
   title.textContent = item.reply
     ? `📝 대화 요약 · ${fmtTime(item.replied_at)}`
-    : "📝 요약 준비 중… 뮤즈가 정리하고 있어요";
+    : "📝 요약 준비 중… 구름이가 정리하고 있어요";
   card.appendChild(title);
   if (item.reply) {
     const body = document.createElement("div");
@@ -789,7 +1106,7 @@ $("#summarize-btn").addEventListener("click", async () => {
     const data = await api("/api/chat/summarize", { method: "POST", body: "{}" });
     setStatus(data.duplicate
       ? "이미 요약을 준비 중이에요."
-      : "뮤즈에게 요약을 요청했어요. 잠시만 기다려주세요.");
+      : "구름이에게 요약을 요청했어요. 잠시만 기다려주세요.");
     refreshFeed();
   } catch (err) { setStatus(err.message); }
 });
@@ -923,8 +1240,8 @@ const AGENDA_SCOPES = [
 
 // 담당 비서 — 배열 순서가 담당자 그룹 순서
 const AGENDA_OWNERS = [
-  { key: "pickle", label: "피클", icon: "🥒", tags: ["피클", "pickle"] },
-  { key: "muse", label: "뮤즈", icon: "☁️", tags: ["뮤즈", "뮤즈 졸리", "muse"] },
+  { key: "pickle", label: "자두", icon: "🟣", tags: ["자두", "피클", "pickle"] },
+  { key: "muse", label: "구름이", icon: "☁️", tags: ["구름이", "뮤즈", "뮤즈 졸리", "muse"] },
   { key: "rok", label: "록비서", icon: "⚡", tags: ["록", "록비서", "그록", "그록봇", "rok", "grok"] },
   { key: "click", label: "클릭", icon: "🎈", tags: ["클릭", "click"] },
   { key: "butjjang", label: "붓짱", icon: "🌸", tags: ["붓짱", "butjjang"] },
@@ -932,7 +1249,7 @@ const AGENDA_OWNERS = [
   { key: "gemini", label: "제미나이", icon: "💎", tags: ["제미나이", "제미니", "gemini"] },
   { key: "claude", label: "클로드", icon: "🧡", tags: ["클로드", "claude"] },
   { key: "gpt", label: "챗지피티", icon: "🤖", tags: ["챗지피티", "지피티", "gpt", "chatgpt"] },
-  { key: "web", label: "대표님", icon: "👑", tags: ["대표님", "대표", "사장님", "승규"] },
+  { key: "web", label: "대표님", icon: "👑", tags: ["대표님", "대표", "사장님", "승규", "승규님"] },
 ];
 const AGENDA_SCOPE_TAGS = {
   "회사": "company", "company": "company", "업무": "company",
@@ -965,7 +1282,7 @@ function findAgendaOwner(tag) {
   return null;
 }
 
-// "[회사][피클] 할 일" → { scope: "company", owner: "pickle", title: "할 일" }
+// "[회사][자두] 할 일" → { scope: "company", owner: "pickle", title: "할 일" }
 function parseAgendaTitle(rawTitle) {
   const title = String(rawTitle || "").trim();
   let rest = title, scope = null, owner = null;

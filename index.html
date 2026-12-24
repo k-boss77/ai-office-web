@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <title>AI 회의실</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261223a">
+<link rel="stylesheet" href="style.css?v=20261225a">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="config.js?v=20261213k"></script>
 <style>
@@ -37,7 +37,7 @@
 <body>
 
 <div id="login-gate">
-  <h1><span class="title-logos" aria-label="피클, 뮤즈 졸리, 그록봇"><img src="logo-pickle.png?v=2" alt="피클" title="피클"><img src="logo-muse-jolly.png" alt="뮤즈 졸리" title="뮤즈 졸리"><img src="logo-grokbot.png?v=3" alt="그록봇" title="그록봇"></span> AI 회의실</h1>
+  <h1><span class="title-logos" aria-label="자두, 구름이, 그록봇"><img src="logo-pickle.png?v=2" alt="자두" title="자두"><img src="logo-muse-jolly.png" alt="구름이" title="구름이"><img src="logo-grokbot.png?v=3" alt="그록봇" title="그록봇"></span> AI 회의실</h1>
   <p>대표님과 아홉 비서가 모이는 방입니다.</p>
   <div id="google-btn"></div>
   <p id="login-error" class="error"></p>
@@ -50,7 +50,7 @@
 
 <div id="room" hidden>
   <header>
-    <h1><span class="title-logos" aria-label="피클, 뮤즈 졸리, 그록봇"><img src="logo-pickle.png?v=2" alt="피클" title="피클"><img src="logo-muse-jolly.png" alt="뮤즈 졸리" title="뮤즈 졸리"><img src="logo-grokbot.png?v=3" alt="그록봇" title="그록봇"></span> AI 회의실</h1>
+    <h1><span class="title-logos" aria-label="자두, 구름이, 그록봇"><img src="logo-pickle.png?v=2" alt="자두" title="자두"><img src="logo-muse-jolly.png" alt="구름이" title="구름이"><img src="logo-grokbot.png?v=3" alt="그록봇" title="그록봇"></span> AI 회의실</h1>
     <span id="who"></span>
     <div class="header-links">
       <a class="header-drive" href="https://docs.google.com/spreadsheets/d/1CwoRTCsFLJmsEEIGhtG9WaG7stIHBwqBwNV-yfAUf9s/edit#gid=16122026" target="_blank" rel="noopener noreferrer" title="주간일정표 (Google 스프레드시트, 새 탭)">📅 주간일정표</a>
@@ -59,32 +59,114 @@
     <button id="logout" type="button">로그아웃</button>
   </header>
 
-  <section id="briefing" aria-label="아침 브리핑">
+  <section id="briefing" aria-label="AI 회의실 관제판">
     <button type="button" id="briefing-toggle" aria-expanded="true">
-      <span>☀️ 아침 브리핑</span><span id="briefing-arrow">▾</span>
+      <span>🎛️ AI 회의실 관제판</span><span id="briefing-arrow">▾</span>
     </button>
     <div id="briefing-grid">
-      <div class="brief-cell brief-cell-wide">
-        <h2>🗓️ 오늘 할 일</h2>
+
+      <div class="board-state" aria-label="지금 상태">
+        <div class="bs-row bs-chips">
+          <span class="bs-chip live"><i class="dot" aria-hidden="true"></i>회의실 확인 중</span>
+          <span class="bs-chip">자두 방 확인 5분 주기 <b id="state-room-check">—</b></span>
+          <span class="bs-chip">구름이 확인 <span class="bs-sub">09:30–19:00 10분 · 19:00–23:00 30분 · 23:00–09:30 1시간</span> <b id="state-next-gureumi">—</b></span>
+          <span class="bs-chip">긴급 안건은 승규님 개별 호출</span>
+        </div>
+        <div class="bs-row bs-stats">
+          <div class="bs-stat"><span>대기 안건</span><b id="state-agendas">—</b></div>
+          <div class="bs-stat"><span>승인 대기</span><b id="state-approvals">—</b></div>
+          <div class="bs-stat"><span>막힌 일</span><b id="state-blocked">—</b></div>
+          <div class="bs-stat"><span>다음 확인</span><b id="state-next">—</b></div>
+        </div>
+      </div>
+
+      <div class="board-people" aria-label="승규님·구름이·자두·제미나이 4인 카드">
+        <article class="person-card" id="person-web">
+          <div class="person-top"><div class="avatar boss" aria-hidden="true">★</div><span class="state wait" id="person-web-state">—</span></div>
+          <div><h3>승규님</h3><p class="role">핵심 방향 · 가격 · 최종 승인</p></div>
+          <ul><li>우선순위와 착수 범위 결정</li><li>결제·삭제·외부 발송 승인</li><li>긴급 안건 개별 호출</li></ul>
+          <footer id="person-web-foot">승인 대기 항목은 '막힌 일 · 승인 대기'에 표시</footer>
+        </article>
+        <article class="person-card" id="person-muse">
+          <div class="person-top"><div class="avatar cloud" aria-hidden="true">☁</div><span class="state" id="person-muse-state">—</span></div>
+          <div><h3>구름이</h3><p class="role">기획 · 콘텐츠 · 디자인 · 검수</p></div>
+          <ul><li>시안과 문구 방향 정리</li><li>완료 보고 재검수</li><li>승규님께 선택지 제시</li></ul>
+          <footer id="person-muse-foot">—</footer>
+        </article>
+        <article class="person-card" id="person-pickle">
+          <div class="person-top"><div class="avatar plum" aria-hidden="true">◆</div><span class="state" id="person-pickle-state">—</span></div>
+          <div><h3>자두</h3><p class="role">실행 · API · 자동화 · 배포</p></div>
+          <ul><li>사이트·데이터·자동화 반영</li><li>라이브 검증 자료 공유</li><li>회사·경품 실행 담당</li></ul>
+          <footer id="person-pickle-foot">—</footer>
+        </article>
+        <article class="person-card" id="person-gemini">
+          <div class="person-top"><div class="avatar gemini" aria-hidden="true">✦</div><span class="state ref" id="person-gemini-state">—</span></div>
+          <div><h3>제미나이</h3><p class="role">일정 · 숫자 · 리스크 보조</p></div>
+          <ul><li>매일 21:00 전날 리포트</li><li>숫자 감사와 반론 제시</li><li>실행 전 위험 점검</li></ul>
+          <footer id="person-gemini-foot">—</footer>
+        </article>
+      </div>
+
+      <div class="intern-card" id="person-intern" aria-label="Gemini 알바생 보조 카드">
+        <span class="intern-title">🧪 Gemini 알바생</span>
+        <span class="intern-meta" id="intern-meta">불러오는 중…</span>
+      </div>
+
+      <article class="board-panel" id="panel-today">
+        <div class="panel-head"><div><h2>🗓️ 오늘 할 일</h2><p>담당자와 개인·회사·공통 구분을 함께 표시합니다.</p></div><span class="pbadge">안건·피드 실데이터</span></div>
         <div class="brief-today-grid">
           <div class="brief-agent">
-            <h3>🥒 피클</h3>
+            <h3>🟣 자두</h3>
             <div class="brief-body" id="brief-today-pickle"></div>
           </div>
           <div class="brief-agent">
-            <h3>☁️ 뮤즈</h3>
+            <h3>☁️ 구름이</h3>
             <div class="brief-body" id="brief-today-muse"></div>
           </div>
         </div>
-      </div>
-      <div class="brief-cell">
-        <h2>✅ 새 결정</h2>
+      </article>
+
+      <article class="board-panel" id="panel-decisions">
+        <div class="panel-head"><div><h2>✅ 새 결정</h2><p>오늘 결정된 내용과 적용 확인 자리입니다.</p></div><span class="pbadge teal">결론 카드 기준</span></div>
         <div class="brief-body" id="brief-decisions"></div>
-      </div>
-      <div class="brief-cell">
-        <h2>🧱 막힌 일</h2>
+        <div class="apply-check" id="brief-decisions-apply" aria-label="적용 확인 체크리스트">
+          <div class="apply-title">적용 확인 <small>자동 판정 없음 · 수동 확인</small></div>
+          <ul>
+            <li><span class="apply-box" aria-hidden="true">☐</span> 예약 본문 반영</li>
+            <li><span class="apply-box" aria-hidden="true">☐</span> 자두 공유</li>
+            <li><span class="apply-box" aria-hidden="true">☐</span> 라이브 확인</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="board-panel" id="panel-links">
+        <div class="panel-head"><div><h2>🔗 바로가기</h2><p>새 결정 바로 아래에 둔 실제 주소 4개입니다.</p></div><span class="pbadge teal">실제 링크</span></div>
+        <div class="board-links">
+          <a class="board-link" href="https://drive.google.com/drive/folders/125G6ItlM7bUEELyTZhGYuwCYJgkMf5Sh" target="_blank" rel="noopener noreferrer"><strong>📁 공용자료함</strong><span>최근 공유 파일명·위치</span></a>
+          <a class="board-link" href="https://docs.google.com/spreadsheets/d/1CwoRTCsFLJmsEEIGhtG9WaG7stIHBwqBwNV-yfAUf9s/edit#gid=16122026" target="_blank" rel="noopener noreferrer"><strong>📅 주간 일정표</strong><span>구름이·자두 셀 분리</span></a>
+          <a class="board-link" href="#room"><strong>🎛️ AI 회의실</strong><span>이 관제판</span></a>
+          <a class="board-link" href="#agendas"><strong>🗂️ 기존 대시보드</strong><span>안건 대시보드·대화</span></a>
+        </div>
+        <div class="drive-recent" id="drive-recent" aria-label="공용자료함 최근 파일"></div>
+      </article>
+
+      <article class="board-panel" id="panel-blocked">
+        <div class="panel-head"><div><h2>🧱 막힌 일 · 승인 대기</h2><p>승규님이 봐야 할 것만 위로 올립니다.</p></div><span class="pbadge rose">우선 확인</span></div>
         <div class="brief-body" id="brief-blocked"></div>
-      </div>
+        <p class="guard-note">🔒 결제·삭제·외부 발송은 승인 전 진행 금지</p>
+      </article>
+
+      <article class="board-panel" id="panel-schedule">
+        <div class="panel-head"><div><h2>⏰ 예약 · 자동화 상태</h2><p>자두 예약 4개와 구름이 루틴 3개를 구분해 표시합니다.</p></div><span class="pbadge blue" id="schedule-badge">불러오는 중</span></div>
+        <ul class="schedule-list" id="board-schedule"></ul>
+        <p class="board-note" id="board-status-note"></p>
+      </article>
+
+      <article class="board-panel" id="panel-token">
+        <div class="panel-head"><div><h2>🔋 토큰 · 한도</h2><p>실제 조회값이 있을 때만 수치를 표시합니다.</p></div><span class="pbadge" id="token-badge">확인 중</span></div>
+        <div id="board-token"></div>
+      </article>
+
     </div>
   </section>
 
@@ -152,8 +234,8 @@
           </div>
           <select id="agenda-owner-select" aria-label="담당 비서">
             <option value="">담당 없이 추가</option>
-            <option value="pickle">🥒 피클</option>
-            <option value="muse">☁️ 뮤즈</option>
+            <option value="pickle">🟣 자두</option>
+            <option value="muse">☁️ 구름이</option>
             <option value="click">🎈 클릭</option>
             <option value="butjjang">🌸 붓짱</option>
             <option value="bird">🐦 버드</option>
@@ -180,8 +262,8 @@
     <!-- 록비서(rok)는 2026-12-15 승규 님 요청으로 참가·1:1·담당 목록에서 뺐습니다. 다시 넣지 마세요. -->
     <div class="row" id="participant-row" aria-label="참가 비서 선택">
       <span class="label">참가</span>
-      <button type="button" class="toggle muse on" data-agent="muse">뮤즈</button>
-      <button type="button" class="toggle pickle on" data-agent="pickle">피클</button>
+      <button type="button" class="toggle muse on" data-agent="muse">구름이</button>
+      <button type="button" class="toggle pickle on" data-agent="pickle">자두</button>
       <button type="button" class="toggle click" data-agent="click">클릭</button>
       <button type="button" class="toggle butjjang" data-agent="butjjang">붓짱</button>
       <button type="button" class="toggle bird" data-agent="bird">버드</button>
@@ -192,8 +274,8 @@
     <div class="row" aria-label="대화 방식">
       <span class="label">방식</span>
       <button type="button" id="mode-meeting" class="mode on">🤝 전체 회의</button>
-      <button type="button" class="mode one-on-one" data-agent="muse">뮤즈 1:1</button>
-      <button type="button" class="mode one-on-one" data-agent="pickle">피클 1:1</button>
+      <button type="button" class="mode one-on-one" data-agent="muse">구름이 1:1</button>
+      <button type="button" class="mode one-on-one" data-agent="pickle">자두 1:1</button>
       <button type="button" class="mode one-on-one" data-agent="click">클릭 1:1</button>
       <button type="button" class="mode one-on-one" data-agent="butjjang">붓짱 1:1</button>
       <button type="button" class="mode one-on-one" data-agent="bird">버드 1:1</button>
@@ -248,6 +330,6 @@
   </footer>
 </div>
 
-<script src="app.js?v=20261223a"></script>
+<script src="app.js?v=20261225a"></script>
 </body>
 </html>
