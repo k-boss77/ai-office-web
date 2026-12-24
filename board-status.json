@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T06:19:55+09:00",
+  "generated_at": "2026-12-25T06:24:38+09:00",
   "generated_by": "자두 (2026-12-25 06시 스냅샷)",
   "stale_after_hours": 24,
   "schedules": [
@@ -43,8 +43,8 @@
       "time": "5분 주기",
       "label": "AI 회의실 방 확인",
       "cadence": "5분마다",
-      "last_run": "2026-12-25T06:16:21+09:00",
-      "next_run": "2026-12-25T06:21:21+09:00",
+      "last_run": "2026-12-25T06:21:21+09:00",
+      "next_run": "2026-12-25T06:26:21+09:00",
       "result": "완료",
       "source": "scheduled-actions/🏢-ai-비서실-피클-방-확인",
       "note": "새 메시지가 있을 때만 실행"

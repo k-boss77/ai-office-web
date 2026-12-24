@@ -640,6 +640,8 @@ function renderBoard(data) {
   const now = new Date();
   const msgs = visibleMessages(items);
   const todayMsgs = msgs.filter((m) => sameDay(m.at, now));
+  // 공지·배포 보고 같은 긴 글은 오늘 할 일·새 결정 메시지 대체값으로 쓰지 않는다
+  const shortReport = (m) => (m.text || "").length <= 300;
   const agendas = (data.agendas || []).map((a) => ({ raw: a, ...parseAgendaTitle(a.title) }));
 
   // ① 오늘 할 일: 자두·구름이 담당으로 등록된 미완료 안건.
@@ -653,7 +655,7 @@ function renderBoard(data) {
         scope: a.scope === "etc" ? null : a.scope,
       }));
     const reported = mine.length ? mine : todayMsgs
-      .filter((m) => m.source === agent && TODO_WORDS.test(m.text))
+      .filter((m) => m.source === agent && TODO_WORDS.test(m.text) && shortReport(m))
       .slice(-3)
       .map((m) => ({ text: snippet(m.text), scope: scopeFromText(m.text) }));
     taggedList($(`#brief-today-${agent}`), reported, "등록된 할 일 없음");
@@ -667,7 +669,7 @@ function renderBoard(data) {
   const decisions = cardDecisions.length
     ? cardDecisions.map((d) => ({ text: stripScopeTag(d), scope: scopeFromText(d) }))
     : todayMsgs
-      .filter((m) => DECISION_WORDS.test(m.text))
+      .filter((m) => DECISION_WORDS.test(m.text) && shortReport(m))
       .slice(-3)
       .map((m) => ({ text: `${m.name}: ${snippet(stripScopeTag(m.text))}`, scope: scopeFromText(m.text) }));
   const decEl = $("#brief-decisions");
