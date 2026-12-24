@@ -8,7 +8,7 @@ function displayName(name) {
   const key = String(name || "").trim();
   return NAME_ALIASES[key] || name;
 }
-const AVATARS = { web: "👑", muse: "🟣", pickle: "🟢", rok: "🔵", click: "🟠", butjjang: "🌸", bird: "🐦", gemini: "🔷", claude: "🧡", gpt: "🤖" };
+const AVATARS = { web: "👑", muse: "☁️", pickle: "🟣", rok: "🔵", click: "🟠", butjjang: "🌸", bird: "🐦", gemini: "🔷", claude: "🧡", gpt: "🤖" };
 
 let sessionToken = sessionStorage.getItem("ai-office-session") || "";
 let mode = "meeting";           // "meeting" | "one-on-one"
