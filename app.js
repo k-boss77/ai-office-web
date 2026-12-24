@@ -560,8 +560,6 @@ $("#input").addEventListener("keydown", (event) => {
 
 // ------------------------------------------------------------------ 아침 브리핑 카드
 
-const DECISION_WORDS = /결정|합의|확정|승인|하기로|채택/;
-const TODO_WORDS = /일정|할 일|할일|마감|예정|오늘|내일|준비/;
 const SCOPE_META = {
   company: { label: "회사", cls: "company" },
   personal: { label: "개인", cls: "personal" },
@@ -645,14 +643,12 @@ function renderBoard(data) {
   const items = data.items || [];
   const now = new Date();
   const msgs = visibleMessages(items);
-  const todayMsgs = msgs.filter((m) => sameDay(m.at, now));
-  // 공지·배포 보고 같은 긴 글은 오늘 할 일·새 결정 메시지 대체값으로 쓰지 않는다
-  const shortReport = (m) => (m.text || "").length <= 300;
   const agendas = (data.agendas || []).map((a) => ({ raw: a, ...parseAgendaTitle(a.title) }));
 
   // ① 오늘 할 일: 자두·구름이 담당으로 등록된 미완료 안건.
   //    등록된 게 없으면 오늘 그 비서가 보고한 할 일 메시지로 대신 채운다.
   for (const agent of ["pickle", "muse"]) {
+    // 오늘 할 일 = 자두·구름이 담당으로 등록된 미완료 안건만 (구름이 확정: 제목 접두 파싱)
     const mine = agendas
       .filter((a) => a.owner === agent && a.raw.status !== "done")
       .slice(0, 4)
@@ -660,24 +656,15 @@ function renderBoard(data) {
         text: `${AGENDA_STATUS_ICON[a.raw.status] || ""} ${snippet(a.title, 60)}`.trim(),
         scope: a.scope === "etc" ? null : a.scope,
       }));
-    const reported = mine.length ? mine : todayMsgs
-      .filter((m) => m.source === agent && TODO_WORDS.test(m.text) && shortReport(m))
-      .slice(-3)
-      .map((m) => ({ text: snippet(m.text), scope: scopeFromText(m.text) }));
-    taggedList($(`#brief-today-${agent}`), reported, "등록된 할 일 없음");
+    taggedList($(`#brief-today-${agent}`), mine, "등록된 할 일 없음");
   }
 
-  // ② 새 결정: 오늘 결정 키워드 포함 메시지. 없으면 '새 결정 없음' 배지
+  // ② 새 결정 = 오늘 날짜의 결론 카드 decided만 (메시지 추정으로 채우지 않는다)
   const cardDecisions = (data.latest_conclusion &&
       sameDay(data.latest_conclusion.created_at, now))
     ? (data.latest_conclusion.decided || []).slice(-3)
     : [];
-  const decisions = cardDecisions.length
-    ? cardDecisions.map((d) => ({ text: stripScopeTag(d), scope: scopeFromText(d) }))
-    : todayMsgs
-      .filter((m) => DECISION_WORDS.test(m.text) && shortReport(m))
-      .slice(-3)
-      .map((m) => ({ text: `${m.name}: ${snippet(stripScopeTag(m.text))}`, scope: scopeFromText(m.text) }));
+  const decisions = cardDecisions.map((d) => ({ text: stripScopeTag(d), scope: scopeFromText(d) }));
   const decEl = $("#brief-decisions");
   if (!decisions.length) {
     decEl.innerHTML = "";
