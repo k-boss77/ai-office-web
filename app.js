@@ -694,11 +694,11 @@ function renderBoard(data) {
       approvals.push({ text: `승인 필요: ${snippet(stripScopeTag(card.approval_needed), 70)}`,
                        scope: scopeFromText(card.approval_needed) });
     }
-    for (const held of (card.held || []).slice(0, 3)) {
+    for (const held of (card.held || [])) {
       blockedItems.push({ text: `보류: ${snippet(stripScopeTag(held), 70)}`, scope: scopeFromText(held) });
     }
   }
-  for (const a of agendas.filter((x) => x.owner === "web" && x.raw.status !== "done").slice(0, 3)) {
+  for (const a of agendas.filter((x) => x.owner === "web" && x.raw.status !== "done")) {
     approvals.push({ text: `승규님 확인: ${snippet(a.title, 70)}`,
                      scope: a.scope === "etc" ? null : a.scope });
   }
