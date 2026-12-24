@@ -867,7 +867,7 @@ function renderBoardStatus() {
       if (s.cadence) meta.push(s.cadence);
       if (s.last_run) meta.push(`마지막 ${fmtKstShort(s.last_run)}`);
       if (s.next_run) meta.push(`다음 ${fmtKstShort(s.next_run)}`);
-      if (!s.last_run) meta.push("실행 시각 연동 전 — 결과는 회의실 메시지로 공유");
+      if (!s.last_run) meta.push("실행 시각 연동 전");
       body.appendChild(mkEl("small", "s-meta", meta.join(" · ")));
       if (s.note) body.appendChild(mkEl("small", "s-note", s.note));
       li.appendChild(body);

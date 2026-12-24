@@ -247,19 +247,14 @@ button.tool.danger { background: var(--peach); border-color: var(--coral); }
     "state state"
     "people people"
     "intern intern"
-    "today blocked"
-    "decisions schedule"
-    "links token";
+    "left right";
 }
 .board-state { grid-area: state; }
 .board-people { grid-area: people; }
 .intern-card { grid-area: intern; }
-#panel-today { grid-area: today; }
-#panel-decisions { grid-area: decisions; }
-#panel-links { grid-area: links; }
-#panel-blocked { grid-area: blocked; }
-#panel-schedule { grid-area: schedule; }
-#panel-token { grid-area: token; }
+.board-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.board-col-left { grid-area: left; }
+.board-col-right { grid-area: right; }
 
 .board-state {
   display: flex; flex-direction: column; gap: 8px;
@@ -413,18 +408,18 @@ button.tool.danger { background: var(--peach); border-color: var(--coral); }
 @media (max-width: 640px) {
   /* 모바일: 막힌 일·승인 대기를 최상단으로, 토큰·한도는 예약 상태 아래쪽에 */
   #briefing-grid {
-    grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 0 10px 10px;
-    grid-template-areas:
-      "blocked"
-      "state"
-      "people"
-      "intern"
-      "today"
-      "decisions"
-      "links"
-      "schedule"
-      "token";
+    display: flex; flex-direction: column; gap: 8px; padding: 0 10px 10px;
   }
+  .board-col { display: contents; }
+  #panel-blocked { order: 1; }
+  .board-state { order: 2; }
+  .board-people { order: 3; }
+  .intern-card { order: 4; }
+  #panel-today { order: 5; }
+  #panel-decisions { order: 6; }
+  #panel-links { order: 7; }
+  #panel-schedule { order: 8; }
+  #panel-token { order: 9; }
   .board-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bs-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .brief-today-grid { grid-template-columns: 1fr; }

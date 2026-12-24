@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
 <title>AI 회의실</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="style.css?v=20261225a">
+<link rel="stylesheet" href="style.css?v=20261225b">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="config.js?v=20261213k"></script>
 <style>
@@ -112,6 +112,7 @@
         <span class="intern-meta" id="intern-meta">불러오는 중…</span>
       </div>
 
+      <div class="board-col board-col-left">
       <article class="board-panel" id="panel-today">
         <div class="panel-head"><div><h2>🗓️ 오늘 할 일</h2><p>담당자와 개인·회사·공통 구분을 함께 표시합니다.</p></div><span class="pbadge">안건·피드 실데이터</span></div>
         <div class="brief-today-grid">
@@ -149,7 +150,9 @@
         </div>
         <div class="drive-recent" id="drive-recent" aria-label="공용자료함 최근 파일"></div>
       </article>
+      </div>
 
+      <div class="board-col board-col-right">
       <article class="board-panel" id="panel-blocked">
         <div class="panel-head"><div><h2>🧱 막힌 일 · 승인 대기</h2><p>승규님이 봐야 할 것만 위로 올립니다.</p></div><span class="pbadge rose">우선 확인</span></div>
         <div class="brief-body" id="brief-blocked"></div>
@@ -166,6 +169,7 @@
         <div class="panel-head"><div><h2>🔋 토큰 · 한도</h2><p>실제 조회값이 있을 때만 수치를 표시합니다.</p></div><span class="pbadge" id="token-badge">확인 중</span></div>
         <div id="board-token"></div>
       </article>
+      </div>
 
     </div>
   </section>
@@ -330,6 +334,6 @@
   </footer>
 </div>
 
-<script src="app.js?v=20261225a"></script>
+<script src="app.js?v=20261225b"></script>
 </body>
 </html>
