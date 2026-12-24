@@ -2,6 +2,12 @@
 
 const CONFIG = window.AI_OFFICE_CONFIG;
 const NAMES = { web: "대표님", muse: "구름이", pickle: "자두", rok: "록비서", click: "클릭", butjjang: "붓짱", bird: "버드", gemini: "제미나이", claude: "클로드", gpt: "챗지피티" };
+// 릴레이 DB에 저장된 옛 표기(답글 인용 이름 등)를 화면에서만 현행 이름으로 보여준다
+const NAME_ALIASES = { "피클": "자두", "뮤즈": "구름이", "뮤즈 졸리": "구름이" };
+function displayName(name) {
+  const key = String(name || "").trim();
+  return NAME_ALIASES[key] || name;
+}
 const AVATARS = { web: "👑", muse: "🟣", pickle: "🟢", rok: "🔵", click: "🟠", butjjang: "🌸", bird: "🐦", gemini: "🔷", claude: "🧡", gpt: "🤖" };
 
 let sessionToken = sessionStorage.getItem("ai-office-session") || "";
@@ -225,7 +231,7 @@ function quoteBlock(item) {
   const el = document.createElement("div");
   el.className = "reply-quote";
   const who = document.createElement("strong");
-  who.textContent = `↩ ${quote.name}에게 답글`;
+  who.textContent = `↩ ${displayName(quote.name)}에게 답글`;
   const body = document.createElement("span");
   body.textContent = quote.text;
   el.append(who, body);
@@ -1052,7 +1058,7 @@ function conversationMarkdown(items) {
     } else if (item.kind === "summary") {
       if (item.reply) lines.push(`## 📝 대화 요약 (${fmtTime(item.replied_at)})`, ``, item.reply, ``);
     } else if (item.source === "web") {
-      if (item.reply_quote) lines.push(`> ↩ ${item.reply_quote.name}: ${item.reply_quote.text}`, ``);
+      if (item.reply_quote) lines.push(`> ↩ ${displayName(item.reply_quote.name)}: ${item.reply_quote.text}`, ``);
       lines.push(`**👑 대표님** (${fmtTime(item.created_at)})`, ``, item.message, ``);
       for (const m of item.attachments || []) {
         lines.push(`- 첨부: ${m.filename} (${m.kind}, ${fmtSize(m.size)}) ${CONFIG.RELAY_URL}${m.url}`, ``);
@@ -1060,7 +1066,7 @@ function conversationMarkdown(items) {
     } else if (item.passed) {
       lines.push(`> ${NAMES[item.source]} 패스`, ``);
     } else if (item.reply || (item.attachments || []).length) {
-      if (item.reply_quote) lines.push(`> ↩ ${item.reply_quote.name}: ${item.reply_quote.text}`, ``);
+      if (item.reply_quote) lines.push(`> ↩ ${displayName(item.reply_quote.name)}: ${item.reply_quote.text}`, ``);
       lines.push(`**${AVATARS[item.source]} ${NAMES[item.source]}** (${fmtTime(item.replied_at)})`,
                  ``, item.reply || "", ``);
       for (const m of item.attachments || []) {
