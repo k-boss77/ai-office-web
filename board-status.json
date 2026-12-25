@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T06:30:52+09:00",
-  "generated_by": "자두 (2026-12-25 06시 스냅샷)",
+  "generated_at": "2026-12-26T06:29:31+09:00",
+  "generated_by": "자두 (2026-12-26 06시 스냅샷)",
   "stale_after_hours": 24,
   "schedules": [
     {
@@ -10,8 +10,8 @@
       "time": "05:56",
       "label": "아침 브리핑",
       "cadence": "매일",
-      "last_run": "2026-12-25T05:56:00+09:00",
-      "next_run": "2026-12-26T05:56:00+09:00",
+      "last_run": "2026-12-26T05:56:00+09:00",
+      "next_run": "2026-12-27T05:56:00+09:00",
       "result": "완료",
       "source": "scheduled-actions/my-day-preparation"
     },
@@ -21,8 +21,8 @@
       "time": "08:30",
       "label": "AI 회의실 아침 공유",
       "cadence": "매일",
-      "last_run": "2026-12-24T08:30:00+09:00",
-      "next_run": "2026-12-25T08:30:00+09:00",
+      "last_run": "2026-12-25T08:30:00+09:00",
+      "next_run": "2026-12-26T08:30:00+09:00",
       "result": "완료",
       "source": "scheduled-actions/🏢-매일-오전-8시30분-비서실-공유"
     },
@@ -32,8 +32,8 @@
       "time": "18:00",
       "label": "토큰·한도 점검 알림",
       "cadence": "매일",
-      "last_run": "2026-12-24T18:01:00+09:00",
-      "next_run": "2026-12-25T18:07:00+09:00",
+      "last_run": "2026-12-25T18:07:00+09:00",
+      "next_run": "2026-12-26T18:07:00+09:00",
       "result": "완료",
       "source": "scheduled-actions/🔋-일일-사용량-토큰-점검-알림"
     },
@@ -43,8 +43,8 @@
       "time": "5분 주기",
       "label": "AI 회의실 방 확인",
       "cadence": "5분마다",
-      "last_run": "2026-12-25T06:26:21+09:00",
-      "next_run": "2026-12-25T06:31:21+09:00",
+      "last_run": "2026-12-26T06:26:21+09:00",
+      "next_run": "2026-12-26T06:31:21+09:00",
       "result": "완료",
       "source": "scheduled-actions/🏢-ai-비서실-피클-방-확인",
       "note": "새 메시지가 있을 때만 실행"
@@ -84,12 +84,12 @@
     }
   ],
   "gemini_report": {
-    "date": "2026-12-24",
-    "filename": "일일_공용자료함_리포트_2026-12-24.md",
-    "arrived_at": "2026-12-24T20:22:46+09:00",
+    "date": "2026-12-25",
+    "filename": "일일_공용자료함_리포트_2026-12-25.md",
+    "arrived_at": "2026-12-25T19:15:19+09:00",
     "location": "공용자료함 > 제미나이",
-    "url": "https://docs.google.com/document/d/1XbtQ-GySh2XL7OkoZ_kNHZQXEAnxsQhUC_KMHw5P2XE/edit",
-    "note": "전날 21:00 무렵 도착 — 자두 담당 부분은 매일 08:30 회의실 아침 공유에서 확인"
+    "url": "https://docs.google.com/document/d/1QIWxbitJn3fTxrKbswAzJAT4K8I96CtpJhS2Iw2mPQY/edit",
+    "note": "전날 저녁 도착 — 자두 담당 부분은 매일 08:30 회의실 아침 공유에서 확인"
   },
   "gemini_intern": {
     "name": "Gemini 알바생",
@@ -105,34 +105,34 @@
     "url": "https://drive.google.com/drive/folders/125G6ItlM7bUEELyTZhGYuwCYJgkMf5Sh",
     "recent": [
       {
-        "name": "일일_공용자료함_리포트_2026-12-24.md",
-        "location": "공용자료함 > 제미나이",
-        "modified_at": "2026-12-24T20:22:46+09:00",
-        "url": "https://docs.google.com/document/d/1XbtQ-GySh2XL7OkoZ_kNHZQXEAnxsQhUC_KMHw5P2XE/edit"
-      },
-      {
-        "name": "01_공통_기준표_및_현재상태_자두.md",
-        "location": "공용자료함 > 제미나이_분석기준_원본",
-        "modified_at": "2026-12-24T19:02:53+09:00",
-        "url": "https://docs.google.com/document/d/14jQzg8qW4QZ0hlrYkjYFowtSqcRyXMSZ/edit"
-      },
-      {
-        "name": "AI회의실관제판_소소햄UI_데이터연결체크리스트_2026-12-24_제미나이.md",
-        "location": "공용자료함 > 제미나이",
-        "modified_at": "2026-12-24T19:01:12+09:00",
-        "url": "https://docs.google.com/document/d/1EcncXMg86iKr2Dr2-XUP3o-o-aRGSSggqHXiLuy4ehg/edit"
-      },
-      {
-        "name": "price-compare-ui-renewal-spec-2026-12-24_구름이.md",
+        "name": "주간 일정표 2026-12-17~",
         "location": "공용자료함",
-        "modified_at": "2026-12-24T18:15:13+09:00",
-        "url": "https://drive.google.com/file/d/1bNiGclav6nCfnVBve9BSbLOxm0AH0wVL/view"
+        "modified_at": "2026-12-26T05:57:29+09:00",
+        "url": "https://docs.google.com/spreadsheets/d/1CwoRTCsFLJmsEEIGhtG9WaG7stIHBwqBwNV-yfAUf9s/edit"
       },
       {
-        "name": "ai-office-control-board-renewal-spec-2026-12-24_구름이.md",
-        "location": "공용자료함",
-        "modified_at": "2026-12-24T17:49:21+09:00",
-        "url": "https://drive.google.com/file/d/1DjVclIXNL8bFeW8NYu_z_TF_wsfN5xV3/view"
+        "name": "README_설치안내_자두.md",
+        "location": "공용자료함 > 구름이_웹디자인_스킬_2026-12-25_자두",
+        "modified_at": "2026-12-25T21:24:50+09:00",
+        "url": "https://docs.google.com/document/d/1avaUOPBxHWTH0m4_xiPkE1HLKzx207wc/edit"
+      },
+      {
+        "name": "impeccable_핵심6종_자두.md",
+        "location": "공용자료함 > 구름이_웹디자인_스킬_2026-12-25_자두",
+        "modified_at": "2026-12-25T21:24:48+09:00",
+        "url": "https://docs.google.com/document/d/1BXS1FoS4qDQITbi9yAsfPdgKjf5IyrK5/edit"
+      },
+      {
+        "name": "unslop_자두.md",
+        "location": "공용자료함 > 구름이_웹디자인_스킬_2026-12-25_자두",
+        "modified_at": "2026-12-25T21:24:46+09:00",
+        "url": "https://docs.google.com/document/d/1d-8VBoBKT7a-lQUlj-Cp3mFfS9HnUoAd/edit"
+      },
+      {
+        "name": "일일_공용자료함_리포트_2026-12-25.md",
+        "location": "공용자료함 > 제미나이",
+        "modified_at": "2026-12-25T19:15:19+09:00",
+        "url": "https://docs.google.com/document/d/1QIWxbitJn3fTxrKbswAzJAT4K8I96CtpJhS2Iw2mPQY/edit"
       }
     ]
   },
