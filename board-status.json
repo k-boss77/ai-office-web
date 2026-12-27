@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-27T06:24:59+09:00",
-  "generated_by": "자두 (2026-12-27 06시 스냅샷)",
+  "generated_at": "2026-12-28T06:25:09+09:00",
+  "generated_by": "자두 (2026-12-28 06시 스냅샷)",
   "stale_after_hours": 24,
   "schedules": [
     {
@@ -10,8 +10,8 @@
       "time": "05:56",
       "label": "아침 브리핑",
       "cadence": "매일",
-      "last_run": "2026-12-27T05:56:00+09:00",
-      "next_run": "2026-12-28T05:56:00+09:00",
+      "last_run": "2026-12-28T05:56:00+09:00",
+      "next_run": "2026-12-29T05:56:00+09:00",
       "result": "완료",
       "source": "scheduled-actions/my-day-preparation"
     },
@@ -21,8 +21,8 @@
       "time": "08:30",
       "label": "AI 회의실 아침 공유",
       "cadence": "매일",
-      "last_run": "2026-12-26T08:30:00+09:00",
-      "next_run": "2026-12-27T08:30:00+09:00",
+      "last_run": "2026-12-27T08:30:00+09:00",
+      "next_run": "2026-12-28T08:30:00+09:00",
       "result": "완료",
       "source": "scheduled-actions/🏢-매일-오전-8시30분-비서실-공유"
     },
@@ -32,8 +32,8 @@
       "time": "18:00",
       "label": "토큰·한도 점검 알림",
       "cadence": "매일",
-      "last_run": "2026-12-26T18:07:00+09:00",
-      "next_run": "2026-12-27T18:03:00+09:00",
+      "last_run": "2026-12-27T18:03:00+09:00",
+      "next_run": "2026-12-28T18:03:00+09:00",
       "result": "완료",
       "source": "scheduled-actions/🔋-일일-사용량-토큰-점검-알림"
     },
@@ -43,8 +43,8 @@
       "time": "5분 주기",
       "label": "AI 회의실 방 확인",
       "cadence": "5분마다",
-      "last_run": "2026-12-27T06:21:21+09:00",
-      "next_run": "2026-12-27T06:26:21+09:00",
+      "last_run": "2026-12-28T06:21:21+09:00",
+      "next_run": "2026-12-28T06:26:21+09:00",
       "result": "완료",
       "source": "scheduled-actions/🏢-ai-비서실-피클-방-확인",
       "note": "새 메시지가 있을 때만 실행"
@@ -84,11 +84,11 @@
     }
   ],
   "gemini_report": {
-    "date": "2026-12-26",
-    "filename": "일일_공용자료함_리포트_2026-12-26.md",
-    "arrived_at": "2026-12-26T19:26:37+09:00",
+    "date": "2026-12-27",
+    "filename": "일일_공용자료함_리포트_2026-12-27.md",
+    "arrived_at": "2026-12-27T21:49:52+09:00",
     "location": "공용자료함 > 제미나이",
-    "url": "https://docs.google.com/document/d/1UTAyDdIjpOm5rUbxx0God8nhXXdhguV0jHadxdcGP9M/edit",
+    "url": "https://docs.google.com/document/d/1GehevIhNStFiGLgzotBSD1_Q8BykmAFYadClGgFIFxg/edit",
     "note": "전날 저녁 도착 — 자두 담당 부분은 매일 08:30 회의실 아침 공유에서 확인"
   },
   "gemini_intern": {
@@ -107,32 +107,32 @@
       {
         "name": "주간 일정표 2026-12-17~",
         "location": "공용자료함",
-        "modified_at": "2026-12-27T05:57:57+09:00",
+        "modified_at": "2026-12-28T05:57:44+09:00",
         "url": "https://docs.google.com/spreadsheets/d/1CwoRTCsFLJmsEEIGhtG9WaG7stIHBwqBwNV-yfAUf9s/edit"
       },
       {
-        "name": "일일_공용자료함_리포트_2026-12-26.md",
+        "name": "일일_공용자료함_리포트_2026-12-27.md",
         "location": "공용자료함 > 제미나이",
-        "modified_at": "2026-12-26T19:26:37+09:00",
-        "url": "https://docs.google.com/document/d/1UTAyDdIjpOm5rUbxx0God8nhXXdhguV0jHadxdcGP9M/edit"
+        "modified_at": "2026-12-27T21:49:52+09:00",
+        "url": "https://docs.google.com/document/d/1GehevIhNStFiGLgzotBSD1_Q8BykmAFYadClGgFIFxg/edit"
       },
       {
-        "name": "개인_블로그초안_가습기관리_소비전력비교_2026-12-26_제미나이.md",
-        "location": "공용자료함 > 제미나이",
-        "modified_at": "2026-12-26T14:47:23+09:00",
-        "url": "https://docs.google.com/document/d/1uFNSbT3AJPLujb3vSdFpskjwfr2SWKjuVUvBS6oWs1A/edit"
+        "name": "소소햄_가격비교_플랫폼별가격_2026-12-27_08시_자두.csv",
+        "location": "공용자료함 > 제미나이_분석기준_원본 > 원본데이터",
+        "modified_at": "2026-12-27T08:36:11+09:00",
+        "url": "https://drive.google.com/file/d/1-yjLgAauJw4oRrWcLEicdE55qUWm8iC9/view"
       },
       {
-        "name": "개인_노트북스펙추천기_피클스토어_구현완료_검수요청_2026-12-26_자두.md",
-        "location": "공용자료함 > [개인]",
-        "modified_at": "2026-12-26T12:05:03+09:00",
-        "url": "https://docs.google.com/document/d/1DNp-eLZ8EkzlCi8wY5lSdf0j5zNU42SR/edit"
+        "name": "소소햄_가격비교_플랫폼별가격_2026-12-26_19시_자두.csv",
+        "location": "공용자료함 > 제미나이_분석기준_원본 > 원본데이터",
+        "modified_at": "2026-12-27T08:36:09+09:00",
+        "url": "https://drive.google.com/file/d/1WMgQwfDApiemyi558yfeQ59vuPBzpRLK/view"
       },
       {
-        "name": "노트북스펙추천기_스토어프로모3_비교_2026-12-26_자두.png",
-        "location": "공용자료함 > [개인]",
-        "modified_at": "2026-12-26T12:05:01+09:00",
-        "url": "https://drive.google.com/file/d/1AyDsK5m-BdbtvONP3ILRQhOkWetPzU75/view"
+        "name": "소소햄_가격비교_플랫폼별가격_2026-12-26_13시_자두.csv",
+        "location": "공용자료함 > 제미나이_분석기준_원본 > 원본데이터",
+        "modified_at": "2026-12-27T08:36:06+09:00",
+        "url": "https://drive.google.com/file/d/19qd6o8mUf20F94Rn2eMQ48_20oaN6Gq3/view"
       }
     ]
   },
