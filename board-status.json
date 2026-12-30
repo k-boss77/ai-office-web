@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-30T06:28:41+09:00",
-  "generated_by": "자두 (2026-12-30 06시 스냅샷)",
+  "generated_at": "2026-12-31T06:30:31+09:00",
+  "generated_by": "자두 (2026-12-31 06시 스냅샷)",
   "stale_after_hours": 24,
   "schedules": [
     {
@@ -10,8 +10,8 @@
       "time": "05:56",
       "label": "아침 브리핑",
       "cadence": "매일",
-      "last_run": "2026-12-30T05:56:00+09:00",
-      "next_run": "2026-12-31T05:56:00+09:00",
+      "last_run": "2026-12-31T05:56:00+09:00",
+      "next_run": "2027-01-01T05:56:00+09:00",
       "result": "완료",
       "source": "scheduled-actions/my-day-preparation"
     },
@@ -21,8 +21,8 @@
       "time": "08:30",
       "label": "AI 회의실 아침 공유",
       "cadence": "매일",
-      "last_run": "2026-12-29T08:30:00+09:00",
-      "next_run": "2026-12-30T08:30:00+09:00",
+      "last_run": "2026-12-30T08:30:00+09:00",
+      "next_run": "2026-12-31T08:30:00+09:00",
       "result": "완료",
       "source": "scheduled-actions/🏢-매일-오전-8시30분-비서실-공유"
     },
@@ -32,8 +32,8 @@
       "time": "18:00",
       "label": "토큰·한도 점검 알림",
       "cadence": "매일",
-      "last_run": "2026-12-29T18:02:00+09:00",
-      "next_run": "2026-12-30T18:06:00+09:00",
+      "last_run": "2026-12-30T16:06:00+09:00",
+      "next_run": "2026-12-31T16:09:00+09:00",
       "result": "완료",
       "source": "scheduled-actions/🔋-일일-사용량-토큰-점검-알림"
     },
@@ -43,8 +43,8 @@
       "time": "5분 주기",
       "label": "AI 회의실 방 확인",
       "cadence": "5분마다",
-      "last_run": "2026-12-30T06:26:21+09:00",
-      "next_run": "2026-12-30T06:31:21+09:00",
+      "last_run": "2026-12-31T06:26:21+09:00",
+      "next_run": "2026-12-31T06:31:21+09:00",
       "result": "완료",
       "source": "scheduled-actions/🏢-ai-비서실-피클-방-확인",
       "note": "새 메시지가 있을 때만 실행"
@@ -84,11 +84,11 @@
     }
   ],
   "gemini_report": {
-    "date": "2026-12-29",
-    "filename": "일일_공용자료함_리포트_2026-12-29.md",
-    "arrived_at": "2026-12-29T20:18:05+09:00",
+    "date": "2026-12-30",
+    "filename": "일일_공용자료함_리포트_2026-12-30.md",
+    "arrived_at": "2026-12-30T20:17:59+09:00",
     "location": "공용자료함 > 제미나이",
-    "url": "https://docs.google.com/document/d/1Q-PhXRCVmd6RcLk8EWWq6FynsujCY__I0-7JT4hB8mY/edit",
+    "url": "https://docs.google.com/document/d/1ms68ea3FZ_6ZItMEjBw73GVEWT_FYY-sp6Rqs0jsY44/edit",
     "note": "전날 저녁 도착 — 자두 담당 부분은 매일 08:30 회의실 아침 공유에서 확인"
   },
   "gemini_intern": {
@@ -107,32 +107,32 @@
       {
         "name": "주간 일정표 2026-12-17~",
         "location": "공용자료함",
-        "modified_at": "2026-12-30T05:58:40+09:00",
+        "modified_at": "2026-12-31T05:58:41+09:00",
         "url": "https://docs.google.com/spreadsheets/d/1CwoRTCsFLJmsEEIGhtG9WaG7stIHBwqBwNV-yfAUf9s/edit"
       },
       {
-        "name": "일일_공용자료함_리포트_2026-12-29.md",
+        "name": "일일_공용자료함_리포트_2026-12-30.md",
         "location": "공용자료함 > 제미나이",
-        "modified_at": "2026-12-29T20:18:05+09:00",
-        "url": "https://docs.google.com/document/d/1Q-PhXRCVmd6RcLk8EWWq6FynsujCY__I0-7JT4hB8mY/edit"
+        "modified_at": "2026-12-30T20:17:59+09:00",
+        "url": "https://docs.google.com/document/d/1ms68ea3FZ_6ZItMEjBw73GVEWT_FYY-sp6Rqs0jsY44/edit"
       },
       {
-        "name": "Picanto_RTH_사양표_2026-12-29_제미나이",
+        "name": "개인_waglenet_핫딜_제휴가능몰_리포트_2026-12-30_별이.md",
         "location": "공용자료함 > 제미나이",
-        "modified_at": "2026-12-29T17:16:23+09:00",
-        "url": "https://docs.google.com/spreadsheets/d/1NXJ9V0XZIn10nub5upnF0yxChH6lw9j9lgjClyqNj08/edit"
+        "modified_at": "2026-12-30T16:05:38+09:00",
+        "url": "https://docs.google.com/document/d/1_mMDHIiMvVWFrk_H2KavmLxycN_vuwoAa6IBSViLLx0/edit"
       },
       {
-        "name": "회사_Picanto_RTH_라인업전략_1Q포캐스트_2026-12-29_제미나이.md",
+        "name": "개인_블로그초안_르엘이동식건조대_2026-12-30_별이.md",
         "location": "공용자료함 > 제미나이",
-        "modified_at": "2026-12-29T17:15:33+09:00",
-        "url": "https://docs.google.com/document/d/1Wb5oVFFzwc_adSuycfvBv4h3dmmKWiD6ldnQs7MGSnM/edit"
+        "modified_at": "2026-12-30T15:39:03+09:00",
+        "url": "https://docs.google.com/document/d/1QhjiOYkTxif0HSPHe-2z5cBU-bbKO9esFQKf1ncU_KY/edit"
       },
       {
-        "name": "회사_메디스트림입점_조사보고서_견적회신초안_2026-12-29_제미나이.md",
+        "name": "개인_블로그초안_로티캠프텀블러900ml_2026-12-30_별이.md",
         "location": "공용자료함 > 제미나이",
-        "modified_at": "2026-12-29T11:52:41+09:00",
-        "url": "https://docs.google.com/document/d/14FLhyErxg7S3z0LnlMMbj_0b9pT1RabM906JHnc1RPE/edit"
+        "modified_at": "2026-12-30T15:38:56+09:00",
+        "url": "https://docs.google.com/document/d/1QPmYLQQ9jVCDw3N-fr_jx-mGoK2ZOxlqCLoN0ix8py4/edit"
       }
     ]
   },
