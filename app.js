@@ -1,14 +1,14 @@
 "use strict";
 
 const CONFIG = window.AI_OFFICE_CONFIG;
-const NAMES = { web: "대표님", muse: "구름이", pickle: "자두", rok: "록비서", click: "클릭", butjjang: "붓짱", bird: "버드", gemini: "제미나이", claude: "클로드", gpt: "챗지피티" };
+const NAMES = { web: "대표님", muse: "구름이", pickle: "자두", rok: "록비서", click: "클릭", butjjang: "붓짱", bird: "버드", gemini: "별이", claude: "클로드", gpt: "챗지피티" };
 // 릴레이 DB에 저장된 옛 표기(답글 인용 이름 등)를 화면에서만 현행 이름으로 보여준다
-const NAME_ALIASES = { "피클": "자두", "뮤즈": "구름이", "뮤즈 졸리": "구름이" };
+const NAME_ALIASES = { "피클": "자두", "뮤즈": "구름이", "뮤즈 졸리": "구름이", "제미나이": "별이", "제미니": "별이" };
 function displayName(name) {
   const key = String(name || "").trim();
   return NAME_ALIASES[key] || name;
 }
-const AVATARS = { web: "👑", muse: "☁️", pickle: "🟣", rok: "🔵", click: "🟠", butjjang: "🌸", bird: "🐦", gemini: "🔷", claude: "🧡", gpt: "🤖" };
+const AVATARS = { web: "👑", muse: "☁️", pickle: "🟣", rok: "🔵", click: "🟠", butjjang: "🌸", bird: "🐦", gemini: "⭐", claude: "🧡", gpt: "🤖" };
 
 let sessionToken = sessionStorage.getItem("ai-office-session") || "";
 let mode = "meeting";           // "meeting" | "one-on-one"
@@ -356,7 +356,7 @@ function passBadge(source) {
 
 function highlightMentions(text) {
   const esc = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  return esc.replace(/@(구름이|자두|뮤즈|피클|록비서|클릭|붓짱|버드|제미나이|클로드|챗지피티|muse|pickle|rok|click|butjjang|bird|gemini|claude|gpt|chatgpt)\b/gi,
+  return esc.replace(/@(구름이|자두|뮤즈|피클|록비서|클릭|붓짱|버드|별이|제미나이|클로드|챗지피티|muse|pickle|rok|click|butjjang|bird|gemini|claude|gpt|chatgpt)(?![가-힣A-Za-z])/gi,
     '<mark class="mention">@$1</mark>');
 }
 
@@ -1241,7 +1241,7 @@ const AGENDA_OWNERS = [
   { key: "click", label: "클릭", icon: "🎈", tags: ["클릭", "click"] },
   { key: "butjjang", label: "붓짱", icon: "🌸", tags: ["붓짱", "butjjang"] },
   { key: "bird", label: "버드", icon: "🐦", tags: ["버드", "bird"] },
-  { key: "gemini", label: "제미나이", icon: "💎", tags: ["제미나이", "제미니", "gemini"] },
+  { key: "gemini", label: "별이", icon: "⭐", tags: ["별이", "제미나이", "제미니", "gemini"] },
   { key: "claude", label: "클로드", icon: "🧡", tags: ["클로드", "claude"] },
   { key: "gpt", label: "챗지피티", icon: "🤖", tags: ["챗지피티", "지피티", "gpt", "chatgpt"] },
   { key: "web", label: "대표님", icon: "👑", tags: ["대표님", "대표", "사장님", "승규", "승규님"] },
